@@ -51,8 +51,8 @@ VIAddVersionKey /LANG=1031 "CompanyName" "${FIRMA}"
 VIAddVersionKey /LANG=1031 "LegalCopyright" "Copyright (c) 2026 ${AUTOR}, ${FIRMA}"
 VIAddVersionKey /LANG=1031 "Comments" "Installiert die Lab Suite für den aktuellen Benutzer (ohne Adminrechte)."
 
-!define MUI_ICON   "${SRC}/app.ico"
-!define MUI_UNICON "${SRC}/app.ico"
+!define MUI_ICON   "${SRC}\app.ico"
+!define MUI_UNICON "${SRC}\app.ico"
 !define MUI_ABORTWARNING
 !define MUI_ABORTWARNING_TEXT "Möchtest du die Installation der Lab Suite wirklich abbrechen?"
 
@@ -61,7 +61,7 @@ VIAddVersionKey /LANG=1031 "Comments" "Installiert die Lab Suite für den aktuel
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_LICENSEPAGE_TEXT_TOP "Die Lab Suite steht unter der MIT-Lizenz:"
 !define MUI_LICENSEPAGE_TEXT_BOTTOM "Klicke auf „Annehmen“, um fortzufahren."
-!insertmacro MUI_PAGE_LICENSE "${SRC}/LICENSE-crlf.txt"
+!insertmacro MUI_PAGE_LICENSE "${SRC}\LICENSE-crlf.txt"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "Die Lab Suite ist bereit"
@@ -101,10 +101,10 @@ Section "Lab Suite" SecApp
   SetOutPath "$INSTDIR"
   Call WarteBisGeschlossen
   Delete "$INSTDIR\${EXE}.old"
-  File "${SRC}/${EXE}"
-  File "${SRC}/LIESMICH.txt"
-  File "${SRC}/LICENSE"
-  File "${SRC}/THIRD-PARTY-NOTICES.txt"
+  File "${SRC}\${EXE}"
+  File "${SRC}\LIESMICH.txt"
+  File "${SRC}\LICENSE"
+  File "${SRC}\THIRD-PARTY-NOTICES.txt"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
   CreateShortcut "$SMPROGRAMS\Gering Digital Lab Suite.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 SW_SHOWNORMAL "" "Gering Digital Lab Suite"
