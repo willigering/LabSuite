@@ -1,0 +1,58 @@
+name: Lab Suite Windows-Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: labsuite-windows-release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Version prüfen
+        id: version
+        shell: bash
+        run: |
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/LabSuite/LabSuite.csproj)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: NSIS
+        if: steps.version.outputs.exists != 'true'
+        shell: pwsh
+        run: choco install nsis -y
+      - name: Tests
+        if: steps.version.outputs.exists != 'true'
+        run: dotnet test LabSuite.sln -c Release
+      - name: Pakete
+        if: steps.version.outputs.exists != 'true'
+        shell: pwsh
+        run: |
+          $env:Path = "C:\Program Files (x86)\NSIS;" + $env:Path
+          ./installer/release-bauen.ps1
+      - name: Veröffentlichen
+        if: steps.version.outputs.exists != 'true'
+        shell: bash
+        run: |
+          FLAGS="--latest"
+          { echo "Lab Suite ${RELEASE_TAG#v}"; echo; echo "SHA-256:"; cat release/LabSuite-Windows.zip.sha256 release/LabSuite-Setup.exe.sha256; } > release/notes.txt
+          gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Lab Suite ${RELEASE_TAG#v}" \
+            --notes-file release/notes.txt $FLAGS \
+            release/LabSuite-Windows.zip release/LabSuite-Windows.zip.sha256 \
+            release/LabSuite-Setup.exe release/LabSuite-Setup.exe.sha256
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}

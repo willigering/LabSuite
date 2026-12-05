@@ -1,0 +1,22 @@
+<Window x:Class="LabSuite.DetailsFenster"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Details" Width="520" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" WindowStyle="None" ResizeMode="NoResize"
+        Background="#101016" Foreground="#F4F4F6" FontFamily="Segoe UI" ShowInTaskbar="False">
+  <Border BorderBrush="#5B3A86" BorderThickness="1" Padding="22">
+    <StackPanel>
+      <TextBlock x:Name="NameText" FontSize="22" FontWeight="SemiBold"/>
+      <TextBlock x:Name="BeschreibungText" TextWrapping="Wrap" Foreground="#C8C8D2" Margin="0,6,0,14"/>
+      <TextBlock x:Name="StatusText" Margin="0,0,0,8"/>
+      <TextBlock x:Name="VersionText" TextWrapping="Wrap"/>
+      <TextBlock x:Name="OrdnerText" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#C8C8D2"/>
+      <TextBlock x:Name="SeiteText" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#C084FC"/>
+      <TextBlock x:Name="FehlerText" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#FFB4B8"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+        <Button x:Name="OrdnerKnopf" Content="Installationsordner" Click="Ordner_Click" Style="{StaticResource RahmenKnopf}" Margin="0,0,8,0"/>
+        <Button Content="Schließen" Click="Schliessen_Click" Style="{StaticResource ViolettKnopf}"/>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

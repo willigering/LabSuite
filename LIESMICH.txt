@@ -1,0 +1,17 @@
+Gering Digital Lab Suite
+Der gemeinsame Startplatz für die IT-Lernprogramme von Gering Digital.
+
+Entwickler: Willi Gering, Gering Digital
+Lizenz: MIT-Lizenz
+
+Enthalten sind JSLab, PythonLab, C#Lab und SQLLab.
+C#Lab ist das Programm aus dem Projekt SharpLab und erscheint nur einmal.
+
+Die Suite installiert und aktualisiert die Labs für den aktuellen Benutzer.
+Lernstände, Projekte, Notizen und die Einstellungen der Labs bleiben dabei erhalten.
+Sie liegen unter %AppData% und werden weder beim Update noch bei der Deinstallation gelöscht.
+
+Installation der Suite: %LOCALAPPDATA%\Programs\LabSuite
+Einstellungen der Suite: %AppData%\LabSuite\einstellungen.json
+
+Keine Anmeldung. Die Update-Prüfung fragt nur die öffentlichen GitHub-Releases ab.

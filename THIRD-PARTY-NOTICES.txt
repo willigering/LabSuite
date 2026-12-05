@@ -1,0 +1,6 @@
+Gering Digital Lab Suite
+Copyright (c) 2026 Willi Gering, Gering Digital
+
+Die Suite selbst steht unter der MIT-Lizenz (siehe LICENSE).
+Zur Laufzeit werden keine weiteren Bibliotheken mitgeliefert.
+Die Prüfungen nutzen xUnit (Apache-Lizenz 2.0) und das .NET-SDK.

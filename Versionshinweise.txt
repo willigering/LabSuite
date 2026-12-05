@@ -1,0 +1,2 @@
+Lab Suite 0.1.0
+Erste Fassung. Startet JSLab, PythonLab, C#Lab und SQLLab, prüft die GitHub-Releases und installiert Updates. Lernstände bleiben erhalten.
