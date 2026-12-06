@@ -160,6 +160,76 @@ public class InstallationTests
     }
 }
 
+public class SuiteUpdateStartTests
+{
+    [Fact]
+    public void SkriptWartetUndStartetUeberShellExecute()
+    {
+        var skript = SuiteUpdateStart.Skript;
+        Assert.Contains("LABSUITE_PID", skript);
+        Assert.Contains("LABSUITE_SETUP", skript);
+        Assert.Contains("LABSUITE_ARGS", skript);
+        Assert.Contains("LABSUITE_EXE", skript);
+        Assert.Contains("UseShellExecute = $true", skript);
+        Assert.Contains("WaitForExit", skript);
+        Assert.DoesNotContain("Zone.Identifier", skript);
+        Assert.DoesNotContain("cmd.exe", skript);
+        Assert.DoesNotContain("start /D", skript);
+        var fehlen = skript.IndexOf("Setup-Datei fehlt", StringComparison.Ordinal);
+        var suite = skript.IndexOf("$app.UseShellExecute = $true", StringComparison.Ordinal);
+        Assert.True(fehlen >= 0 && suite > fehlen);
+    }
+
+    [Fact]
+    public void ProzessGibtArgumenteUnveraendertWeiter()
+    {
+        var argumente = @"/S /D=C:\Users\A B\Programs\LabSuite";
+        var psi = SuiteUpdateStart.Prozess(
+            @"C:\Temp\LabSuite\suite-update.ps1",
+            4242,
+            @"C:\Temp\LabSuite\downloads\labsuite\LabSuite-Setup.exe",
+            argumente,
+            @"C:\Users\A B\Programs\LabSuite\LabSuite.exe");
+        Assert.Equal("4242", psi.Environment["LABSUITE_PID"]);
+        Assert.Equal(argumente, psi.Environment["LABSUITE_ARGS"]);
+        Assert.Equal(@"C:\Temp\LabSuite\downloads\labsuite\LabSuite-Setup.exe", psi.Environment["LABSUITE_SETUP"]);
+        Assert.Equal(@"C:\Users\A B\Programs\LabSuite\LabSuite.exe", psi.Environment["LABSUITE_EXE"]);
+        Assert.Contains("-File \"", psi.Arguments);
+        Assert.False(psi.UseShellExecute);
+        Assert.DoesNotContain("start ", psi.Arguments);
+    }
+
+    [Fact]
+    public void AnfuehrungszeichenImPfadWerdenAbgelehnt()
+    {
+        Assert.False(SuiteUpdateStart.PfadeTragbar("C:\\a\"b\\LabSuite-Setup.exe", @"C:\Lab\LabSuite.exe", "/S"));
+        Assert.False(SuiteUpdateStart.PfadeTragbar(@"C:\Temp\LabSuite-Setup.exe", @"C:\Lab\LabSuite.exe", "/S \"x\""));
+        Assert.True(SuiteUpdateStart.PfadeTragbar(
+            @"C:\Temp\LabSuite-Setup.exe",
+            @"C:\Users\A B\Programs\LabSuite\LabSuite.exe",
+            "/S"));
+    }
+
+    [Fact]
+    public void SchreibeSkriptLegtDieDateiAn()
+    {
+        var ordner = Path.Combine(Path.GetTempPath(), "labsuite-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var pfad = SuiteUpdateStart.SchreibeSkript(ordner);
+            Assert.Equal(SuiteUpdateStart.SkriptDateiName, Path.GetFileName(pfad));
+            var text = File.ReadAllText(pfad);
+            Assert.Equal(SuiteUpdateStart.Skript, text);
+            Assert.Equal((byte)0xEF, File.ReadAllBytes(pfad)[0]);
+        }
+        finally
+        {
+            if (Directory.Exists(ordner))
+                Directory.Delete(ordner, true);
+        }
+    }
+}
+
 public class TextTests
 {
     [Fact]

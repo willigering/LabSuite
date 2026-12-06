@@ -12,6 +12,7 @@ Einstellungen: %AppData%\LabSuite\einstellungen.json
 
 Lernstände, Projekte, Notizen und die Einstellungen der Lernprogramme bleiben bei Updates erhalten.
 Sie liegen unter %AppData% und werden weder beim Update noch bei der Deinstallation gelöscht.
+Nach einem Update der Suite öffnet sich das Fenster wieder.
 
 Keine Anmeldung. Die Update-Prüfung fragt nur die öffentlichen GitHub-Releases ab.
 Vor dem Start eines Installers wird die SHA-256-Prüfsumme geprüft. Das ist keine digitale Signatur.

@@ -5,7 +5,7 @@ Windows-Startplatz für die IT-Lernprogramme von Gering Digital.
 **Entwickler:** Willi Gering, Gering Digital  
 **Lizenz:** MIT-Lizenz  
 **Sichtbarer Name:** DEV Suite  
-**Technische IDs bleiben:** `LabSuite.exe`, Registry-Schlüssel `LabSuite`, `%AppData%\LabSuite`, Repository `willigering/LabSuite`, Release-Dateien `LabSuite-Setup.exe` und `LabSuite-Windows.zip`. So aktualisiert eine bestehende Installation am selben Ort. Die Startmenü-Verknüpfung heißt ab 0.2.0 „DEV Suite“; die alte Verknüpfung „Gering Digital Lab Suite“ wird beim Update entfernt.
+**Technische IDs bleiben:** `LabSuite.exe`, Registry-Schlüssel `LabSuite`, `%AppData%\LabSuite`, Repository `willigering/LabSuite`, Release-Dateien `LabSuite-Setup.exe` und `LabSuite-Windows.zip`. So aktualisiert eine bestehende Installation am selben Ort. Die Startmenü-Verknüpfung heißt ab 0.2.0 „DEV Suite“; die alte Verknüpfung „Gering Digital Lab Suite“ wird beim Update entfernt. Ab 0.2.1 öffnet ein stilles Suite-Update das Fenster nach dem Setup wieder.
 
 ## Labs
 

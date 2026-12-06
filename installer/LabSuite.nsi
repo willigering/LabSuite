@@ -1,6 +1,6 @@
 ; DEV Suite – Installer (NSIS 3, Modern UI 2, Deutsch)
 ; Technischer Name, Ordner und Registry-Schlüssel bleiben LabSuite, damit Updates die bestehende Installation treffen.
-; Bauen: makensis -DVERSION=0.2.0 -DSRC=<Ordner> -DOUT=<Ziel.exe> installer/LabSuite.nsi
+; Bauen: makensis -DVERSION=0.2.1 -DSRC=<Ordner> -DOUT=<Ziel.exe> installer/LabSuite.nsi
 ; Installation pro Benutzer ohne Adminrechte nach %LOCALAPPDATA%\Programs\LabSuite.
 ; %AppData%\LabSuite und die Lernstände der Labs bleiben erhalten.
 
@@ -10,7 +10,7 @@ SetCompressor /SOLID lzma
 RequestExecutionLevel user
 
 !ifndef VERSION
-  !define VERSION "0.2.0"
+  !define VERSION "0.2.1"
 !endif
 !ifndef SRC
   !define SRC "..\publish"
@@ -80,22 +80,51 @@ VIAddVersionKey /LANG=1031 "Comments" "Installiert die DEV Suite für den aktuel
 
 !insertmacro MUI_LANGUAGE "German"
 
-!macro WarteBisGeschlossen UN
-Function ${UN}WarteBisGeschlossen
-  ${If} ${FileExists} "$INSTDIR\${EXE}"
-    nochmal:
-    ClearErrors
-    FileOpen $0 "$INSTDIR\${EXE}" a
-    ${If} ${Errors}
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Die DEV Suite läuft noch.$\r$\n$\r$\nBitte schließe sie und klicke dann auf „Wiederholen“." /SD IDCANCEL IDRETRY nochmal
-      Abort
-    ${EndIf}
-    FileClose $0
+!macro UpdateLog zeile
+  ClearErrors
+  FileOpen $2 "$TEMP\LabSuite-update.log" a
+  ${IfNot} ${Errors}
+    FileWrite $2 "${zeile}$\r$\n"
+    FileClose $2
   ${EndIf}
+!macroend
+
+; RELAUNCH 1: stilles Setup öffnet die vorhandene EXE wieder, wenn sie gesperrt bleibt.
+; /S würde die Meldung sonst sofort mit Abbrechen beantworten und die Suite bliebe zu.
+!macro WarteBisGeschlossen UN RELAUNCH
+Function ${UN}WarteBisGeschlossen
+  ${IfNot} ${FileExists} "$INSTDIR\${EXE}"
+    Return
+  ${EndIf}
+  StrCpy $1 0
+  nochmal:
+  ClearErrors
+  FileOpen $0 "$INSTDIR\${EXE}" a
+  ${IfNot} ${Errors}
+    FileClose $0
+    Return
+  ${EndIf}
+  IntOp $1 $1 + 1
+  ${If} $1 <= 45
+    Sleep 1000
+    Goto nochmal
+  ${EndIf}
+  ${If} ${Silent}
+    !insertmacro UpdateLog "LabSuite.exe blieb gesperrt"
+    !if ${RELAUNCH} == 1
+      Exec '"$INSTDIR\${EXE}"'
+    !endif
+    Abort
+  ${EndIf}
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Die DEV Suite läuft noch.$\r$\n$\r$\nBitte schließe sie und klicke dann auf „Wiederholen“." /SD IDCANCEL IDRETRY zurueck
+  Abort
+  zurueck:
+  StrCpy $1 0
+  Goto nochmal
 FunctionEnd
 !macroend
-!insertmacro WarteBisGeschlossen ""
-!insertmacro WarteBisGeschlossen "un."
+!insertmacro WarteBisGeschlossen "" 1
+!insertmacro WarteBisGeschlossen "un." 0
 
 Section "DEV Suite" SecApp
   SectionIn RO
@@ -127,6 +156,11 @@ Section "DEV Suite" SecApp
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   IntFmt $0 "0x%08X" $0
   WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" "$0"
+  ; Die Abschlussseite mit „DEV Suite starten“ gibt es bei /S nicht.
+  ${If} ${Silent}
+    !insertmacro UpdateLog "Stille Installation beendet, starte LabSuite.exe"
+    Exec '"$INSTDIR\${EXE}"'
+  ${EndIf}
 SectionEnd
 
 Section "Uninstall"

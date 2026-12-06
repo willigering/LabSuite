@@ -1,7 +1,9 @@
-DEV Suite 0.2.0
+DEV Suite 0.2.1
+Ein Update der Suite schließt das Fenster, installiert und öffnet die DEV Suite danach wieder. Der stille Installer wartet, bis die laufende Programmdatei frei ist.
+
 Sichtbarer Name ist DEV Suite. Programmdatei, Installationsordner, Registry und Update-Dateien heißen weiterhin LabSuite, damit vorhandene Installationen am selben Ort aktualisiert werden.
 
-Die Kacheln werden nativ gezeichnet: Name, Icon, Codeausschnitt, Status und Aktionen. Die früheren Titelbilder sind nicht mehr der Kachelhintergrund.
+Die Kacheln werden nativ gezeichnet: Name, Icon, Codeausschnitt, Status und Aktionen.
 Navigation: Alle Apps, Installiert, Updates, Downloads, Einstellungen.
 Ein Download lässt sich abbrechen, bevor der Installer startet. Die angefangene Datei wird dann gelöscht. Ein laufender Installer wird nicht beendet.
 Öffnen bleibt erreichbar, auch wenn ein Update vorhanden ist.

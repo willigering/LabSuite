@@ -871,14 +871,29 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return;
         }
         var argumente = InstallBefehl.Argumente(befund.RegistryDa, Installation.Zielordner(_einstellungen.InstallationsOrt, eintrag.StandardOrdner));
-        var befehl = "/c ping 127.0.0.1 -n 4 > nul & \"" + ziel + "\" " + argumente;
-        Process.Start(new ProcessStartInfo
+        var exe = befund.ExePfad;
+        if (string.IsNullOrWhiteSpace(exe))
+            exe = Path.Combine(Installation.Zielordner(_einstellungen.InstallationsOrt, eintrag.StandardOrdner), eintrag.ExeName);
+        if (!SuiteUpdateStart.PfadeTragbar(ziel, exe, argumente))
         {
-            FileName = "cmd.exe",
-            Arguments = befehl,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        });
+            SetzeStatus("Der Update-Pfad ist ungültig.", false, true);
+            return;
+        }
+        try
+        {
+            var skript = SuiteUpdateStart.SchreibeSkript(Path.Combine(Path.GetTempPath(), "LabSuite"));
+            var start = SuiteUpdateStart.Prozess(skript, Environment.ProcessId, ziel, argumente, exe);
+            if (Process.Start(start) == null)
+            {
+                SetzeStatus("Das Update konnte nicht gestartet werden.", false, true);
+                return;
+            }
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
+        {
+            SetzeStatus("Das Update konnte nicht gestartet werden.", false, true);
+            return;
+        }
         Application.Current.Shutdown();
     }
 }
