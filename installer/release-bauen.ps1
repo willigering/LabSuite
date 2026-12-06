@@ -34,8 +34,15 @@ $nsi = Join-Path $publish "LabSuite.nsi"
 [IO.File]::WriteAllText($nsi, [IO.File]::ReadAllText($nsiQuelle), $utf8bom)
 $makensis = "D:\Coding\SharpLab\tools\nsis\makensis.exe"
 if (-not (Test-Path $makensis)) { $makensis = "makensis" }
-& $makensis "/DVERSION=$version" ("/DSRC=" + '"' + $publish + '"') ("/DOUT=" + '"' + $setup + '"') $nsi
-if ($LASTEXITCODE -ne 0) { throw "makensis fehlgeschlagen" }
+# PowerShell 5.1 und 7 übergeben Argumente an native Programme unterschiedlich.
+# Die Prozess-API hält einen Pfad mit Leerzeichen als einen Parameter, ohne Anführungszeichen in den NSIS-Define zu schreiben.
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $makensis
+$psi.Arguments = "/DVERSION=$version `"/DSRC=$publish`" `"/DOUT=$setup`" `"$nsi`""
+$psi.UseShellExecute = $false
+$nsis = [Diagnostics.Process]::Start($psi)
+$nsis.WaitForExit()
+if ($nsis.ExitCode -ne 0) { throw "makensis fehlgeschlagen" }
 Get-ChildItem $release -File | Where-Object { $_.Extension -eq ".sha256" } | Remove-Item -Force
 foreach ($datei in @($zip, $setup)) {
     $hash = (Get-FileHash $datei -Algorithm SHA256).Hash.ToLower()
