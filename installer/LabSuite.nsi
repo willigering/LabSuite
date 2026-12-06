@@ -1,5 +1,6 @@
-; Gering Digital Lab Suite – Installer (NSIS 3, Modern UI 2, Deutsch)
-; Bauen: makensis -DVERSION=0.1.0 -DSRC=<Ordner> -DOUT=<Ziel.exe> installer/LabSuite.nsi
+; DEV Suite – Installer (NSIS 3, Modern UI 2, Deutsch)
+; Technischer Name, Ordner und Registry-Schlüssel bleiben LabSuite, damit Updates die bestehende Installation treffen.
+; Bauen: makensis -DVERSION=0.2.0 -DSRC=<Ordner> -DOUT=<Ziel.exe> installer/LabSuite.nsi
 ; Installation pro Benutzer ohne Adminrechte nach %LOCALAPPDATA%\Programs\LabSuite.
 ; %AppData%\LabSuite und die Lernstände der Labs bleiben erhalten.
 
@@ -9,7 +10,7 @@ SetCompressor /SOLID lzma
 RequestExecutionLevel user
 
 !ifndef VERSION
-  !define VERSION "0.1.0"
+  !define VERSION "0.2.0"
 !endif
 !ifndef SRC
   !define SRC "..\publish"
@@ -18,7 +19,7 @@ RequestExecutionLevel user
   !define OUT "LabSuite-Setup.exe"
 !endif
 
-!define APPNAME    "Gering Digital Lab Suite"
+!define APPNAME    "DEV Suite"
 !define APPNAMEKURZ "LabSuite"
 !define FIRMA      "Gering Digital"
 !define AUTOR      "Willi Gering"
@@ -49,31 +50,31 @@ VIAddVersionKey /LANG=1031 "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=1031 "FileDescription" "${APPNAME} ${VERSION} Setup"
 VIAddVersionKey /LANG=1031 "CompanyName" "${FIRMA}"
 VIAddVersionKey /LANG=1031 "LegalCopyright" "Copyright (c) 2026 ${AUTOR}, ${FIRMA}"
-VIAddVersionKey /LANG=1031 "Comments" "Installiert die Lab Suite für den aktuellen Benutzer (ohne Adminrechte)."
+VIAddVersionKey /LANG=1031 "Comments" "Installiert die DEV Suite für den aktuellen Benutzer (ohne Adminrechte)."
 
 !define MUI_ICON   "${SRC}\app.ico"
 !define MUI_UNICON "${SRC}\app.ico"
 !define MUI_ABORTWARNING
-!define MUI_ABORTWARNING_TEXT "Möchtest du die Installation der Lab Suite wirklich abbrechen?"
+!define MUI_ABORTWARNING_TEXT "Möchtest du die Installation der DEV Suite wirklich abbrechen?"
 
-!define MUI_WELCOMEPAGE_TITLE "Willkommen bei der Lab Suite ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Die Gering Digital Lab Suite startet die IT-Lernprogramme von ${FIRMA}.$\r$\n$\r$\nDie Installation läuft nur für dein Benutzerkonto und braucht keine Administratorrechte. Ist die Suite schon installiert, wird sie aktualisiert. Lernstände der Labs bleiben erhalten.$\r$\n$\r$\nKlicke auf „Weiter“, um fortzufahren."
+!define MUI_WELCOMEPAGE_TITLE "DEV Suite ${VERSION}"
+!define MUI_WELCOMEPAGE_TEXT "Die DEV Suite installiert, öffnet und aktualisiert die IT-Lernprogramme von ${FIRMA}.$\r$\n$\r$\nDie Installation läuft nur für dein Benutzerkonto und braucht keine Administratorrechte. Eine vorhandene Installation wird aktualisiert. Lernstände bleiben erhalten.$\r$\n$\r$\nKlicke auf „Weiter“, um fortzufahren."
 !insertmacro MUI_PAGE_WELCOME
-!define MUI_LICENSEPAGE_TEXT_TOP "Die Lab Suite steht unter der MIT-Lizenz:"
+!define MUI_LICENSEPAGE_TEXT_TOP "Die DEV Suite steht unter der MIT-Lizenz:"
 !define MUI_LICENSEPAGE_TEXT_BOTTOM "Klicke auf „Annehmen“, um fortzufahren."
 !insertmacro MUI_PAGE_LICENSE "${SRC}\LICENSE-crlf.txt"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_TITLE "Die Lab Suite ist bereit"
-!define MUI_FINISHPAGE_TEXT "Die Lab Suite ${VERSION} wurde installiert.$\r$\n$\r$\nEinstellungen liegen unter %AppData%\LabSuite. Die Lernstände der Labs bleiben bei Updates erhalten."
+!define MUI_FINISHPAGE_TITLE "Die DEV Suite ist bereit"
+!define MUI_FINISHPAGE_TEXT "Die DEV Suite ${VERSION} wurde installiert.$\r$\n$\r$\nEinstellungen liegen unter %AppData%\LabSuite. Die Lernstände der Lernprogramme bleiben bei Updates erhalten."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Lab Suite starten"
+!define MUI_FINISHPAGE_RUN_TEXT "DEV Suite starten"
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\LIESMICH.txt"
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "LIESMICH anzeigen"
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
 !insertmacro MUI_PAGE_FINISH
 
-!define MUI_UNCONFIRMPAGE_TEXT_TOP "Die Lab Suite wird entfernt.$\r$\n$\r$\nEinstellungen der Suite (%AppData%\LabSuite) und die Lernstände der Labs bleiben erhalten."
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "Die DEV Suite wird entfernt.$\r$\n$\r$\nEinstellungen (%AppData%\LabSuite) und die Lernstände der Lernprogramme bleiben erhalten."
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 
@@ -86,7 +87,7 @@ Function ${UN}WarteBisGeschlossen
     ClearErrors
     FileOpen $0 "$INSTDIR\${EXE}" a
     ${If} ${Errors}
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Die Lab Suite läuft noch.$\r$\n$\r$\nBitte schließe sie und klicke dann auf „Wiederholen“." /SD IDCANCEL IDRETRY nochmal
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Die DEV Suite läuft noch.$\r$\n$\r$\nBitte schließe sie und klicke dann auf „Wiederholen“." /SD IDCANCEL IDRETRY nochmal
       Abort
     ${EndIf}
     FileClose $0
@@ -96,7 +97,7 @@ FunctionEnd
 !insertmacro WarteBisGeschlossen ""
 !insertmacro WarteBisGeschlossen "un."
 
-Section "Lab Suite" SecApp
+Section "DEV Suite" SecApp
   SectionIn RO
   SetOutPath "$INSTDIR"
   Call WarteBisGeschlossen
@@ -107,8 +108,10 @@ Section "Lab Suite" SecApp
   File "${SRC}\THIRD-PARTY-NOTICES.txt"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-  CreateShortcut "$SMPROGRAMS\Gering Digital Lab Suite.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 SW_SHOWNORMAL "" "Gering Digital Lab Suite"
-  CreateShortcut "$DESKTOP\Gering Digital Lab Suite.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 SW_SHOWNORMAL "" "Gering Digital Lab Suite"
+  Delete "$SMPROGRAMS\Gering Digital Lab Suite.lnk"
+  Delete "$DESKTOP\Gering Digital Lab Suite.lnk"
+  CreateShortcut "$SMPROGRAMS\DEV Suite.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 SW_SHOWNORMAL "" "DEV Suite"
+  CreateShortcut "$DESKTOP\DEV Suite.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 SW_SHOWNORMAL "" "DEV Suite"
 
   WriteRegStr HKCU "${APP_KEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APPNAME}"
@@ -137,6 +140,8 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Gering Digital Lab Suite.lnk"
   Delete "$DESKTOP\Gering Digital Lab Suite.lnk"
+  Delete "$SMPROGRAMS\DEV Suite.lnk"
+  Delete "$DESKTOP\DEV Suite.lnk"
   DeleteRegKey HKCU "${UNINST_KEY}"
   DeleteRegKey HKCU "${APP_KEY}"
   DeleteRegKey /ifempty HKCU "Software\Gering Digital"

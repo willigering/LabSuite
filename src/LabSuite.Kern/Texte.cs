@@ -42,11 +42,25 @@ public static class TextTeilen
     }
 }
 
+public enum AppAnsicht
+{
+    Alle,
+    Installiert,
+    Updates
+}
+
 public static class Filter
 {
     public static bool Passt(string name, string beschreibung, string kurz, string kuerzel, bool installiert, bool nurMeine, string suche)
     {
-        if (nurMeine && !installiert)
+        return Passt(name, beschreibung, kurz, kuerzel, installiert, false, nurMeine ? AppAnsicht.Installiert : AppAnsicht.Alle, suche);
+    }
+
+    public static bool Passt(string name, string beschreibung, string kurz, string kuerzel, bool installiert, bool update, AppAnsicht ansicht, string suche)
+    {
+        if (ansicht == AppAnsicht.Installiert && !installiert)
+            return false;
+        if (ansicht == AppAnsicht.Updates && !update)
             return false;
         if (string.IsNullOrWhiteSpace(suche))
             return true;

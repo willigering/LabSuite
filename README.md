@@ -1,9 +1,11 @@
-# Gering Digital Lab Suite
+# DEV Suite
 
-Gemeinsamer Windows-Startplatz für die IT-Lernprogramme von Gering Digital.
+Windows-Startplatz für die IT-Lernprogramme von Gering Digital.
 
 **Entwickler:** Willi Gering, Gering Digital  
-**Lizenz:** MIT-Lizenz
+**Lizenz:** MIT-Lizenz  
+**Sichtbarer Name:** DEV Suite  
+**Technische IDs bleiben:** `LabSuite.exe`, Registry-Schlüssel `LabSuite`, `%AppData%\LabSuite`, Repository `willigering/LabSuite`, Release-Dateien `LabSuite-Setup.exe` und `LabSuite-Windows.zip`. So aktualisiert eine bestehende Installation am selben Ort. Die Startmenü-Verknüpfung heißt ab 0.2.0 „DEV Suite“; die alte Verknüpfung „Gering Digital Lab Suite“ wird beim Update entfernt.
 
 ## Labs
 
@@ -15,6 +17,8 @@ Gemeinsamer Windows-Startplatz für die IT-Lernprogramme von Gering Digital.
 | SQLLab | SQLLab | erscheint, sobald ein Release liegt |
 
 Ein weiteres Lernprogramm kommt als Eintrag in `src/LabSuite.Kern/Katalog.cs` dazu.
+
+Ein portabler Ordner wird nur über die manuelle Dateiauswahl gespeichert. Die Datei muss den erwarteten Exe-Namen tragen. Die Suite löscht oder überschreibt dabei keine fremden Dateien. Eine verwaltete Installation hat Vorrang.
 
 ## Bauen
 

@@ -5,26 +5,38 @@ using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using Microsoft.Win32;
 
 namespace LabSuite;
 
 public partial class MainWindow : Window, INotifyPropertyChanged
 {
+    private enum Ansicht { Alle, Installiert, Updates, Downloads, Einstellungen }
+
+    private static readonly Brush PunktBereit = Frost(Color.FromRgb(0x3F, 0xCB, 0x6E));
+    private static readonly Brush PunktArbeit = Frost(Color.FromRgb(0xC0, 0x84, 0xFC));
+    private static readonly Brush PunktFehler = Frost(Color.FromRgb(0xF0, 0x71, 0x78));
+
     private readonly List<LabKarte> _alle = new();
     private readonly GithubReleases _github;
     private readonly HttpClient _http;
     private readonly CancellationTokenSource _leben = new();
     private readonly Dictionary<string, SemaphoreSlim> _tore = new();
+    private readonly Dictionary<string, CancellationTokenSource> _abbruch = new();
+    private readonly Dictionary<string, string> _downloadZiele = new();
     private Einstellungen _einstellungen;
     private bool _prueft;
-    private string _hinweis = "";
     private bool _leerSichtbar;
+    private bool _kompakt;
     private string _leerText = "";
-    private string _anzahlText = "";
-    private bool _platzhalterSichtbar = true;
+    private string _statusZeile = "Bereit";
+    private Brush _statusPunkt = PunktBereit;
     private bool _suiteUpdateSichtbar;
+    private bool _platzhalterSichtbar = true;
     private ReleaseInfo _suiteRelease;
+    private Ansicht _ansicht = Ansicht.Alle;
 
     public MainWindow()
     {
@@ -35,13 +47,17 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _einstellungen = Einstellungen.Laden(Einstellungen.DateiPfad());
         foreach (var eintrag in Katalog.Alle)
         {
-            _alle.Add(new LabKarte(eintrag));
+            var karte = new LabKarte(eintrag);
+            karte.PropertyChanged += Karte_Geaendert;
+            _alle.Add(karte);
             _tore[eintrag.Id] = new SemaphoreSlim(1, 1);
         }
         DataContext = this;
         foreach (var karte in _alle)
             karte.SetzeBefund(InstallationLesen(karte.Eintrag));
+        LadeEinstellungenFelder();
         Anwenden();
+        Zaehler();
         StateChanged += (_, _) => MaximierenKnopf.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
         Loaded += Fenster_Loaded;
         Closed += (_, _) => _leben.Cancel();
@@ -50,21 +66,90 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public event PropertyChangedEventHandler PropertyChanged;
 
     public ObservableCollection<LabKarte> Karten { get; } = new();
-    public string Hinweis => _hinweis;
-    public bool HinweisSichtbar => !string.IsNullOrWhiteSpace(_hinweis);
+    public ObservableCollection<DownloadPosten> Downloads { get; } = new();
+    public ObservableCollection<string> PortableListe { get; } = new();
     public bool LeerSichtbar => _leerSichtbar;
     public string LeerText => _leerText;
-    public string AnzahlText => _anzahlText;
     public bool PlatzhalterSichtbar => _platzhalterSichtbar;
     public bool SuiteUpdateSichtbar => _suiteUpdateSichtbar;
+    public bool Kompakt => _kompakt;
+    public GridLength SeitenBreite => _kompakt ? new GridLength(72) : new GridLength(224);
+    public string StatusZeile => _statusZeile;
+    public Brush StatusPunkt => _statusPunkt;
+    public int AnzahlAlle => _alle.Count;
+    public int AnzahlInstalliert => _alle.Count(k => k.Befund.ExeDa);
+    public int AnzahlUpdates => _alle.Count(k => k.Zustand == LabZustand.UpdateVerfuegbar);
+    public string Untertitel
+    {
+        get
+        {
+            var update = AnzahlUpdates switch
+            {
+                0 => "kein Update verfügbar",
+                1 => "1 Update verfügbar",
+                _ => AnzahlUpdates + " Updates verfügbar"
+            };
+            return AnzahlAlle + " Anwendungen · " + AnzahlInstalliert + " installiert · " + update;
+        }
+    }
+    public string FussZeile => AnzahlInstalliert + " von " + AnzahlAlle + " Anwendungen installiert  ·  DEV Suite " + Produkt.Version;
+    public string Ueberschrift => _ansicht switch
+    {
+        Ansicht.Installiert => "Installiert",
+        Ansicht.Updates => "Updates",
+        Ansicht.Downloads => "Downloads",
+        Ansicht.Einstellungen => "Einstellungen",
+        _ => "Anwendungen"
+    };
+    public bool AppsSichtbar => _ansicht is Ansicht.Alle or Ansicht.Installiert or Ansicht.Updates;
+    public bool DownloadsSichtbar => _ansicht == Ansicht.Downloads;
+    public bool EinstellungenSichtbar => _ansicht == Ansicht.Einstellungen;
+    public bool AlleAktualisierenSichtbar => AnzahlUpdates > 0;
+    public bool DownloadsLeer => Downloads.Count == 0;
 
     private async void Fenster_Loaded(object sender, RoutedEventArgs e)
     {
+        Fenster_SizeChanged(this, null);
         if (_einstellungen.UpdateBeimStart)
             await PruefenAlleAsync();
     }
 
-    private void Sicht_Changed(object sender, RoutedEventArgs e) => Anwenden();
+    private void Fenster_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var kompakt = ActualWidth < 1080;
+        if (kompakt != _kompakt)
+        {
+            _kompakt = kompakt;
+            On(nameof(Kompakt));
+            On(nameof(SeitenBreite));
+        }
+        var seite = _kompakt ? 72 : 224;
+        var spalten = ActualWidth - seite < 980 ? 1 : 2;
+        var raster = FindeRaster(KartenListe);
+        if (raster != null && raster.Columns != spalten)
+            raster.Columns = spalten;
+    }
+
+    private void Nav_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded && sender != NavAlle)
+            return;
+        if (sender == NavInstalliert)
+            _ansicht = Ansicht.Installiert;
+        else if (sender == NavUpdates)
+            _ansicht = Ansicht.Updates;
+        else if (sender == NavDownloads)
+            _ansicht = Ansicht.Downloads;
+        else if (sender == NavEinstellungen)
+            _ansicht = Ansicht.Einstellungen;
+        else
+            _ansicht = Ansicht.Alle;
+        if (_ansicht == Ansicht.Einstellungen)
+            LadeEinstellungenFelder();
+        MeldeAnsicht();
+        if (IsLoaded)
+            Anwenden();
+    }
 
     private void Suche_TextChanged(object sender, TextChangedEventArgs e)
     {
@@ -85,7 +170,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var offen = _alle.Where(k => k.Zustand == LabZustand.UpdateVerfuegbar).ToList();
         if (offen.Count == 0)
         {
-            SetzeHinweis("Kein Update vorhanden.");
+            SetzeStatus("Kein Update vorhanden.", false);
             return;
         }
         foreach (var karte in offen)
@@ -96,12 +181,52 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         if (((FrameworkElement)sender).DataContext is not LabKarte karte)
             return;
-        if (karte.Zustand == LabZustand.Installiert)
+        if (karte.Zustand == LabZustand.Fehler && (karte.Release == null || string.IsNullOrEmpty(karte.Release.SetupUrl)))
         {
-            Oeffnen(karte.Eintrag.ExeName, karte.Befund.ExePfad, karte.Befund.Ordner);
-            return;
+            await PruefenAsync(karte);
+            if (karte.Release == null || string.IsNullOrEmpty(karte.Release.SetupUrl) || karte.Zustand == LabZustand.NochNichtVeroeffentlicht)
+                return;
         }
         await InstallierenAsync(karte);
+    }
+
+    private void Oeffnen_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not LabKarte karte)
+            return;
+        Oeffnen(karte);
+    }
+
+    private async void Erneut_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not LabKarte karte)
+            return;
+        await PruefenAsync(karte);
+    }
+
+    private void Abbrechen_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not LabKarte karte)
+            return;
+        BrichtAb(karte);
+    }
+
+    private void DownloadAbbrechen_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not DownloadPosten posten)
+            return;
+        var karte = _alle.FirstOrDefault(k => k.Eintrag.Id == posten.Id);
+        if (karte != null)
+            BrichtAb(karte);
+    }
+
+    private async void DownloadWiederholen_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not DownloadPosten posten)
+            return;
+        var karte = _alle.FirstOrDefault(k => k.Eintrag.Id == posten.Id);
+        if (karte != null)
+            await InstallierenAsync(karte);
     }
 
     private void Menue_Click(object sender, RoutedEventArgs e)
@@ -110,29 +235,24 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return;
         var knopf = (FrameworkElement)sender;
         var menu = new ContextMenu();
-        if (karte.Zustand == LabZustand.UpdateVerfuegbar && karte.Befund.ExeDa)
-            menu.Items.Add(Eintrag("Öffnen", () => Oeffnen(karte.Eintrag.ExeName, karte.Befund.ExePfad, karte.Befund.Ordner)));
+        if (karte.Befund.ExeDa)
+            menu.Items.Add(Eintrag("Öffnen", () => Oeffnen(karte)));
         menu.Items.Add(Eintrag("Details", () => Details(karte)));
+        if (!string.IsNullOrWhiteSpace(karte.Eintrag.Seite))
+            menu.Items.Add(Eintrag("Produktseite", () => Prozess(karte.Eintrag.Seite, null)));
         var ordner = Eintrag("Installationsordner", () => OrdnerOeffnen(karte.Befund.Ordner));
         ordner.IsEnabled = !string.IsNullOrEmpty(karte.Befund.Ordner) && Directory.Exists(karte.Befund.Ordner);
         menu.Items.Add(ordner);
+        menu.Items.Add(Eintrag("Portablen Ordner hinzufügen", () => PortableHinzufuegen(karte)));
+        var wegPortabel = Eintrag("Portablen Pfad entfernen", () => PortableEntfernen(karte));
+        wegPortabel.IsEnabled = !string.IsNullOrWhiteSpace(_einstellungen.PortablePfad(karte.Eintrag.Id));
+        menu.Items.Add(wegPortabel);
         var weg = Eintrag("Deinstallieren", () => _ = DeinstallierenAsync(karte));
-        weg.IsEnabled = karte.Befund.ExeDa && !string.IsNullOrEmpty(karte.Befund.QuietUninstall);
+        weg.IsEnabled = karte.Befund.ExeDa && !karte.Befund.Portable && !string.IsNullOrEmpty(karte.Befund.QuietUninstall);
         menu.Items.Add(weg);
         knopf.ContextMenu = menu;
         menu.PlacementTarget = knopf;
         menu.IsOpen = true;
-    }
-
-    private void Einstellungen_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new EinstellungenFenster(_einstellungen) { Owner = this };
-        if (dialog.ShowDialog() == true)
-        {
-            _einstellungen = dialog.Ergebnis;
-            _einstellungen.Speichern(Einstellungen.DateiPfad());
-            SetzeHinweis("Einstellungen gespeichert.");
-        }
     }
 
     private void Minimieren_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -144,6 +264,40 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void Schliessen_Click(object sender, RoutedEventArgs e) => Close();
 
+    private void OrtDurchsuchen_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Installationsort",
+            InitialDirectory = Directory.Exists(InstallOrt.Text) ? InstallOrt.Text : Einstellungen.StandardOrt()
+        };
+        if (dialog.ShowDialog(this) == true)
+            InstallOrt.Text = dialog.FolderName;
+    }
+
+    private void EinstellungenSpeichern_Click(object sender, RoutedEventArgs e)
+    {
+        var ort = (InstallOrt.Text ?? "").Trim();
+        if (ort.Length == 0)
+        {
+            Dialoge.Hinweis(this, "Einstellungen", "Bitte einen Installationsort angeben.");
+            return;
+        }
+        try
+        {
+            Directory.CreateDirectory(ort);
+        }
+        catch (Exception ex)
+        {
+            Dialoge.Hinweis(this, "Einstellungen", "Der Ordner lässt sich nicht anlegen: " + ex.Message);
+            return;
+        }
+        _einstellungen.InstallationsOrt = ort;
+        _einstellungen.UpdateBeimStart = UpdateStart.IsChecked == true;
+        _einstellungen.Speichern(Einstellungen.DateiPfad());
+        SetzeStatus("Einstellungen gespeichert.", false);
+    }
+
     private async Task PruefenAlleAsync()
     {
         if (_prueft)
@@ -151,7 +305,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _prueft = true;
         PruefenKnopf.IsEnabled = false;
         AlleKnopf.IsEnabled = false;
-        SetzeHinweis("Updates werden geprüft …");
+        SetzeStatus("Updates werden geprüft …", true);
         try
         {
             var aufgaben = _alle.Select(k => PruefenAsync(k)).ToList();
@@ -159,15 +313,28 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             await Task.WhenAll(aufgaben);
             if (_leben.IsCancellationRequested)
                 return;
-            var hinweis = "";
+            var status = "Bereit";
+            var arbeit = false;
+            var fehler = false;
             if (_alle.Any(k => k.Release != null && !string.IsNullOrEmpty(k.Release.Fehler) && k.Release.Fehler.Contains("zu viele", StringComparison.Ordinal)))
-                hinweis = "GitHub ist gerade nicht erreichbar (zu viele Anfragen). Bitte später erneut prüfen.";
+            {
+                status = "GitHub ist gerade nicht erreichbar (zu viele Anfragen). Bitte später erneut prüfen.";
+                fehler = true;
+            }
             var suiteNeu = _suiteRelease != null && _suiteRelease.Veroeffentlicht && Versionen.IstNeuer(_suiteRelease.Version, Produkt.Version);
             if (suiteNeu)
-                hinweis = "Für die Lab Suite ist Version " + _suiteRelease.Version + " verfügbar.";
+            {
+                status = "Für die DEV Suite ist Version " + _suiteRelease.Version + " verfügbar.";
+                arbeit = true;
+            }
+            else if (_suiteRelease != null && !string.IsNullOrEmpty(_suiteRelease.Fehler) && !fehler)
+            {
+                status = "Updateprüfung der DEV Suite: " + _suiteRelease.Fehler;
+                fehler = true;
+            }
             _suiteUpdateSichtbar = suiteNeu;
             On(nameof(SuiteUpdateSichtbar));
-            SetzeHinweis(hinweis);
+            SetzeStatus(status, arbeit, fehler);
         }
         catch (OperationCanceledException)
         {
@@ -175,7 +342,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         catch (Exception ex)
         {
             if (IsLoaded)
-                SetzeHinweis("Die Update-Prüfung ist fehlgeschlagen: " + ex.Message);
+                SetzeStatus("Die Update-Prüfung ist fehlgeschlagen: " + ex.Message, false, true);
         }
         finally
         {
@@ -226,6 +393,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var tor = _tore[karte.Eintrag.Id];
         if (!await tor.WaitAsync(0))
             return;
+        string ziel = null;
+        CancellationTokenSource laden = null;
         try
         {
             if (karte.Release == null || string.IsNullOrEmpty(karte.Release.SetupUrl))
@@ -244,9 +413,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (!WartenBisGeschlossen(karte.Eintrag.Name, karte.Eintrag.ExeName))
                 return;
 
+            laden = CancellationTokenSource.CreateLinkedTokenSource(_leben.Token);
+            _abbruch[karte.Eintrag.Id] = laden;
             karte.BeginneDownload();
-            var ziel = Path.Combine(Path.GetTempPath(), "LabSuite", "downloads", karte.Eintrag.Id, karte.Eintrag.SetupName);
-            var erwartet = await ErwartetePruefsumme(karte, _leben.Token);
+            MerkeDownload(karte);
+            ziel = DownloadPfade.Datei(Path.GetTempPath(), karte.Eintrag.Id, karte.Eintrag.SetupName);
+            _downloadZiele[karte.Eintrag.Id] = ziel;
+            var erwartet = await ErwartetePruefsumme(karte, laden.Token);
+            if (laden.IsCancellationRequested)
+                throw new OperationCanceledException(laden.Token);
             if (!erwartet.Vorhanden)
             {
                 karte.SetzeFehler(erwartet.Konflikt
@@ -259,14 +434,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 if (IsLoaded)
                     karte.SetzeFortschritt(stand.Bisher, stand.Gesamt > 0 ? stand.Gesamt : karte.Release.SetupGroesse);
             });
-            await DateiDownload.Laden(_http, karte.Release.SetupUrl, ziel, fortschritt, _leben.Token);
+            await DateiDownload.Laden(_http, karte.Release.SetupUrl, ziel, fortschritt, laden.Token);
+            if (laden.IsCancellationRequested)
+                throw new OperationCanceledException(laden.Token);
             var ist = HashPruefung.Sha256Datei(ziel);
             if (!HashPruefung.Gleich(ist, erwartet.Hex))
             {
-                TryDelete(ziel);
+                DownloadPfade.Entfernen(Path.GetTempPath(), ziel);
                 karte.SetzeFehler("Die Prüfsumme stimmt nicht. Der Download wurde verworfen.");
                 return;
             }
+            _abbruch.Remove(karte.Eintrag.Id);
+            laden.Dispose();
+            laden = null;
             karte.BeginneInstallation();
             var argumente = InstallBefehl.Argumente(
                 karte.Befund.RegistryDa,
@@ -285,10 +465,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             karte.BeendeLauf();
             Anwenden();
             if (!befund.ExeDa)
-                karte.SetzeFehler("Die Installation wurde abgebrochen. Wenn das Lab noch läuft, schließe es und versuche es erneut.");
+                karte.SetzeFehler("Die Installation wurde abgebrochen. Wenn die Anwendung noch läuft, schließe sie und versuche es erneut.");
         }
         catch (OperationCanceledException)
         {
+            if (!_leben.IsCancellationRequested && IsLoaded)
+            {
+                if (!string.IsNullOrEmpty(ziel))
+                    DownloadPfade.Entfernen(Path.GetTempPath(), ziel);
+                karte.SetzeFehler("Download abgebrochen.");
+            }
         }
         catch (Exception ex)
         {
@@ -297,6 +483,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         finally
         {
+            if (laden != null)
+            {
+                _abbruch.Remove(karte.Eintrag.Id);
+                laden.Dispose();
+            }
             tor.Release();
         }
     }
@@ -314,6 +505,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private async Task DeinstallierenAsync(LabKarte karte)
     {
+        if (karte.Befund.Portable)
+            return;
         var teile = BefehlTeilen.Teilen(karte.Befund.QuietUninstall);
         if (string.IsNullOrEmpty(teile.Datei) || !File.Exists(teile.Datei))
         {
@@ -360,8 +553,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         return Process.GetProcessesByName(prozess).Length == 0;
     }
 
-    private void Oeffnen(string exeName, string exePfad, string ordner)
+    private void Oeffnen(LabKarte karte)
     {
+        var exePfad = karte.Befund.ExePfad;
+        var ordner = karte.Befund.Ordner;
         if (string.IsNullOrEmpty(exePfad) || !File.Exists(exePfad))
         {
             Dialoge.Hinweis(this, "Öffnen", "Die Programmdatei wurde nicht gefunden.");
@@ -387,6 +582,66 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         });
     }
 
+    private static void Prozess(string datei, string argumente)
+    {
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = datei,
+            Arguments = argumente ?? "",
+            UseShellExecute = true
+        });
+    }
+
+    private void PortableHinzufuegen(LabKarte karte)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = karte.Eintrag.Name + " – " + karte.Eintrag.ExeName,
+            Filter = karte.Eintrag.ExeName + "|" + karte.Eintrag.ExeName + "|Programme|*.exe",
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+        if (!Installation.IstErwarteteExe(karte.Eintrag.ExeName, dialog.FileName, File.Exists))
+        {
+            Dialoge.Hinweis(this, "Portabler Ordner", "Erwartet wird die Datei " + karte.Eintrag.ExeName + ". Andere Dateien werden nicht übernommen.");
+            return;
+        }
+        _einstellungen.SetzePortable(karte.Eintrag.Id, dialog.FileName);
+        _einstellungen.Speichern(Einstellungen.DateiPfad());
+        karte.SetzeBefund(InstallationLesen(karte.Eintrag));
+        PortableAuffrischen();
+        Anwenden();
+        SetzeStatus("Portabler Pfad für " + karte.Eintrag.Name + " gespeichert. Dateien wurden nicht verändert.", false);
+    }
+
+    private void PortableEntfernen(LabKarte karte)
+    {
+        if (string.IsNullOrWhiteSpace(_einstellungen.PortablePfad(karte.Eintrag.Id)))
+            return;
+        var ja = Dialoge.Frage(
+            this,
+            "Portablen Pfad entfernen",
+            "Der gespeicherte Pfad für " + karte.Eintrag.Name + " wird entfernt.\n\nDateien im Ordner bleiben unverändert.",
+            "Pfad entfernen",
+            "Abbrechen");
+        if (!ja)
+            return;
+        _einstellungen.SetzePortable(karte.Eintrag.Id, null);
+        _einstellungen.Speichern(Einstellungen.DateiPfad());
+        karte.SetzeBefund(InstallationLesen(karte.Eintrag));
+        PortableAuffrischen();
+        Anwenden();
+    }
+
+    private void BrichtAb(LabKarte karte)
+    {
+        if (!karte.AbbrechenSichtbar)
+            return;
+        if (_abbruch.TryGetValue(karte.Eintrag.Id, out var cts))
+            cts.Cancel();
+    }
+
     private static MenuItem Eintrag(string text, Action aktion)
     {
         var punkt = new MenuItem { Header = text };
@@ -400,7 +655,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         dialog.ShowDialog();
     }
 
-    private static InstallationsBefund InstallationLesen(LabEintrag eintrag)
+    private InstallationsBefund InstallationLesen(LabEintrag eintrag)
     {
         return Installation.Lesen(
             eintrag,
@@ -418,7 +673,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 {
                     return null;
                 }
-            });
+            },
+            _einstellungen?.PortablePfad(eintrag.Id));
     }
 
     private static string RegistryWert(string schluessel, string name)
@@ -429,35 +685,134 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void Anwenden()
     {
-        if (!IsLoaded && Karten.Count == 0 && _alle.Count == 0)
-            return;
         var suche = Suche?.Text ?? "";
-        var nurMeine = Meine?.IsChecked == true;
-        Karten.Clear();
-        foreach (var karte in _alle)
+        var filter = _ansicht switch
         {
-            if (Filter.Passt(karte.Eintrag.Name, karte.Eintrag.Beschreibung, karte.Eintrag.Kurz, karte.Eintrag.Kuerzel, karte.Befund.ExeDa, nurMeine, suche))
-                Karten.Add(karte);
+            Ansicht.Installiert => AppAnsicht.Installiert,
+            Ansicht.Updates => AppAnsicht.Updates,
+            _ => AppAnsicht.Alle
+        };
+        Karten.Clear();
+        if (AppsSichtbar)
+        {
+            foreach (var karte in _alle)
+            {
+                var update = karte.Zustand == LabZustand.UpdateVerfuegbar;
+                if (Filter.Passt(karte.Eintrag.Name, karte.Eintrag.Beschreibung, karte.Eintrag.Kurz, karte.Eintrag.Kuerzel, karte.Befund.ExeDa, update, filter, suche))
+                    Karten.Add(karte);
+            }
         }
-        _leerSichtbar = Karten.Count == 0;
-        _leerText = nurMeine
-            ? "Noch kein Lab installiert. Unter „Alle Labs“ kannst du eines installieren."
-            : "Kein Lab passt zur Suche.";
-        var n = Karten.Count;
-        var wort = n == 1 ? "Lab" : "Labs";
-        _anzahlText = nurMeine && string.IsNullOrWhiteSpace(suche)
-            ? n + " " + wort + " installiert"
-            : n + " " + wort + " verfügbar";
+        _leerSichtbar = AppsSichtbar && Karten.Count == 0;
+        _leerText = filter switch
+        {
+            AppAnsicht.Installiert => "Noch keine Anwendung installiert.",
+            AppAnsicht.Updates => "Kein Update vorhanden.",
+            _ => string.IsNullOrWhiteSpace(suche) ? "Keine Anwendung." : "Keine Anwendung passt zur Suche."
+        };
         On(nameof(LeerSichtbar));
         On(nameof(LeerText));
-        On(nameof(AnzahlText));
+        Zaehler();
     }
 
-    private void SetzeHinweis(string text)
+    private void Karte_Geaendert(object sender, PropertyChangedEventArgs e)
     {
-        _hinweis = text ?? "";
-        On(nameof(Hinweis));
-        On(nameof(HinweisSichtbar));
+        if (sender is not LabKarte karte)
+            return;
+        if (e.PropertyName == nameof(LabKarte.Zustand))
+        {
+            Zaehler();
+            if (IsLoaded)
+                Anwenden();
+            SyncDownload(karte);
+        }
+        else if (e.PropertyName is nameof(LabKarte.FortschrittText) or nameof(LabKarte.GeschwindigkeitText) or nameof(LabKarte.ProzentText) or nameof(LabKarte.FehlerText) or nameof(LabKarte.AbbrechenSichtbar) or nameof(LabKarte.StatusText))
+        {
+            SyncDownload(karte);
+        }
+    }
+
+    private void MerkeDownload(LabKarte karte)
+    {
+        DownloadPosten posten = null;
+        foreach (var vorhanden in Downloads)
+        {
+            if (vorhanden.Id == karte.Eintrag.Id)
+            {
+                posten = vorhanden;
+                break;
+            }
+        }
+        if (posten == null)
+        {
+            posten = new DownloadPosten
+            {
+                Id = karte.Eintrag.Id,
+                Name = karte.Eintrag.Name,
+                Farbe = karte.FarbePinsel
+            };
+            Downloads.Add(posten);
+            On(nameof(DownloadsLeer));
+        }
+        posten.Uebernehmen(karte);
+    }
+
+    private void SyncDownload(LabKarte karte)
+    {
+        foreach (var posten in Downloads)
+        {
+            if (posten.Id == karte.Eintrag.Id)
+            {
+                posten.Uebernehmen(karte);
+                return;
+            }
+        }
+    }
+
+    private void LadeEinstellungenFelder()
+    {
+        if (InstallOrt == null || _einstellungen == null)
+            return;
+        InstallOrt.Text = string.IsNullOrWhiteSpace(_einstellungen.InstallationsOrt) ? Einstellungen.StandardOrt() : _einstellungen.InstallationsOrt;
+        UpdateStart.IsChecked = _einstellungen.UpdateBeimStart;
+        PortableAuffrischen();
+    }
+
+    private void PortableAuffrischen()
+    {
+        PortableListe.Clear();
+        if (_einstellungen?.PortablePfade == null)
+            return;
+        foreach (var paar in _einstellungen.PortablePfade)
+        {
+            var lab = Katalog.Alle.FirstOrDefault(eintrag => string.Equals(eintrag.Id, paar.Key, StringComparison.OrdinalIgnoreCase));
+            PortableListe.Add((lab?.Name ?? paar.Key) + ": " + paar.Value);
+        }
+    }
+
+    private void Zaehler()
+    {
+        On(nameof(AnzahlAlle));
+        On(nameof(AnzahlInstalliert));
+        On(nameof(AnzahlUpdates));
+        On(nameof(Untertitel));
+        On(nameof(FussZeile));
+        On(nameof(AlleAktualisierenSichtbar));
+    }
+
+    private void MeldeAnsicht()
+    {
+        On(nameof(Ueberschrift));
+        On(nameof(AppsSichtbar));
+        On(nameof(DownloadsSichtbar));
+        On(nameof(EinstellungenSichtbar));
+    }
+
+    private void SetzeStatus(string text, bool arbeit, bool fehler = false)
+    {
+        _statusZeile = string.IsNullOrWhiteSpace(text) ? "Bereit" : text;
+        _statusPunkt = fehler ? PunktFehler : arbeit ? PunktArbeit : PunktBereit;
+        On(nameof(StatusZeile));
+        On(nameof(StatusPunkt));
     }
 
     private void On([CallerMemberName] string name = null)
@@ -465,35 +820,54 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
-    private static void TryDelete(string pfad)
+    private static Brush Frost(Color farbe)
     {
-        try { if (File.Exists(pfad)) File.Delete(pfad); } catch (IOException) { }
+        var pinsel = new SolidColorBrush(farbe);
+        pinsel.Freeze();
+        return pinsel;
+    }
+
+    private static UniformGrid FindeRaster(DependencyObject wurzel)
+    {
+        if (wurzel == null)
+            return null;
+        var anzahl = VisualTreeHelper.GetChildrenCount(wurzel);
+        for (var i = 0; i < anzahl; i++)
+        {
+            var kind = VisualTreeHelper.GetChild(wurzel, i);
+            if (kind is UniformGrid raster)
+                return raster;
+            var tiefer = FindeRaster(kind);
+            if (tiefer != null)
+                return tiefer;
+        }
+        return null;
     }
 
     public async Task SuiteAktualisierenAsync()
     {
         if (_suiteRelease == null || string.IsNullOrEmpty(_suiteRelease.SetupUrl))
             return;
-        if (!Dialoge.Frage(this, "Lab Suite aktualisieren", "Die Lab Suite wird geschlossen und aktualisiert.\n\nDie Lernstände der Labs bleiben erhalten.", "Aktualisieren", "Abbrechen"))
+        if (!Dialoge.Frage(this, "DEV Suite aktualisieren", "Die DEV Suite wird geschlossen und aktualisiert.\n\nDie Lernstände der Lernprogramme bleiben erhalten.", "Aktualisieren", "Abbrechen"))
             return;
         var eintrag = Produkt.Suite;
         var befund = InstallationLesen(eintrag);
-        var ziel = Path.Combine(Path.GetTempPath(), "LabSuite", "downloads", "labsuite", eintrag.SetupName);
-        SetzeHinweis("Die Lab Suite wird heruntergeladen …");
+        var ziel = DownloadPfade.Datei(Path.GetTempPath(), "labsuite", eintrag.SetupName);
+        SetzeStatus("Die DEV Suite wird heruntergeladen …", true);
         string sidecar = null;
         if (!string.IsNullOrEmpty(_suiteRelease.ShaUrl))
             sidecar = await _github.Text(_suiteRelease.ShaUrl, _leben.Token);
         var erwartet = HashPruefung.Erwarten(_suiteRelease.Digest, sidecar);
         if (!erwartet.Vorhanden)
         {
-            SetzeHinweis(erwartet.Konflikt ? "Die Prüfsummen der Suite widersprechen sich." : "Für die Suite fehlt die Prüfsumme.");
+            SetzeStatus(erwartet.Konflikt ? "Die Prüfsummen der DEV Suite widersprechen sich." : "Für die DEV Suite fehlt die Prüfsumme.", false, true);
             return;
         }
         await DateiDownload.Laden(_http, _suiteRelease.SetupUrl, ziel, null, _leben.Token);
         if (!HashPruefung.Gleich(HashPruefung.Sha256Datei(ziel), erwartet.Hex))
         {
-            TryDelete(ziel);
-            SetzeHinweis("Die Prüfsumme der Suite stimmt nicht. Der Download wurde verworfen.");
+            DownloadPfade.Entfernen(Path.GetTempPath(), ziel);
+            SetzeStatus("Die Prüfsumme der DEV Suite stimmt nicht. Der Download wurde verworfen.", false, true);
             return;
         }
         var argumente = InstallBefehl.Argumente(befund.RegistryDa, Installation.Zielordner(_einstellungen.InstallationsOrt, eintrag.StandardOrdner));

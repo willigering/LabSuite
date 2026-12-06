@@ -16,7 +16,7 @@ public partial class DetailsFenster : Window
         StatusText.Text = "Status: " + karte.StatusText;
         VersionText.Text = karte.VersionsText;
         if (!string.IsNullOrEmpty(karte.Befund.Ordner))
-            OrdnerText.Text = "Ordner: " + karte.Befund.Ordner;
+            OrdnerText.Text = (karte.Befund.Portable ? "Portabler Ordner, nicht von der Suite verwaltet: " : "Ordner: ") + karte.Befund.Ordner;
         else
             OrdnerText.Visibility = Visibility.Collapsed;
         if (!string.IsNullOrEmpty(karte.Eintrag.Seite))

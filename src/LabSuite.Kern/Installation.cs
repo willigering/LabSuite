@@ -8,6 +8,8 @@ public sealed class InstallationsBefund
     public string Ordner { get; init; }
     public string ExePfad { get; init; }
     public string QuietUninstall { get; init; }
+    /// <summary>Wahr, wenn die exe über einen manuell gewählten Ordner erkannt wurde und nicht über die Registry.</summary>
+    public bool Portable { get; init; }
 }
 
 /// <summary>
@@ -16,11 +18,30 @@ public sealed class InstallationsBefund
 /// </summary>
 public static class Installation
 {
+    public static bool IstErwarteteExe(string exeName, string pfad, Func<string, bool> dateiDa)
+    {
+        if (string.IsNullOrWhiteSpace(exeName) || string.IsNullOrWhiteSpace(pfad) || dateiDa == null)
+            return false;
+        string name;
+        try
+        {
+            name = Path.GetFileName(pfad.Trim().Trim('"'));
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        if (!string.Equals(name, exeName, StringComparison.OrdinalIgnoreCase))
+            return false;
+        return dateiDa(pfad.Trim().Trim('"'));
+    }
+
     public static InstallationsBefund Lesen(
         LabEintrag lab,
         Func<string, string, string> wert,
         Func<string, bool> dateiDa,
-        Func<string, string> dateiVersion)
+        Func<string, string> dateiVersion,
+        string portablePfad = null)
     {
         var version = Leer(wert(lab.UninstallKey, "DisplayVersion"));
         var ort = Leer(wert(lab.UninstallKey, "InstallLocation"));
@@ -51,14 +72,27 @@ public static class Installation
         if (da && version == null && dateiVersion != null)
             version = Leer(dateiVersion(exe));
 
+        var portable = false;
+        if (!da && IstErwarteteExe(lab.ExeName, portablePfad, dateiDa))
+        {
+            exe = portablePfad.Trim().Trim('"');
+            ort = Path.GetDirectoryName(exe);
+            da = true;
+            portable = true;
+            quiet = null;
+            if (dateiVersion != null)
+                version = Leer(dateiVersion(exe)) ?? version;
+        }
+
         return new InstallationsBefund
         {
             ExeDa = da,
             RegistryDa = registry,
-            Version = da ? version : version,
+            Version = version,
             Ordner = ort,
             ExePfad = da ? exe : null,
-            QuietUninstall = quiet
+            QuietUninstall = quiet,
+            Portable = portable
         };
     }
 

@@ -23,8 +23,10 @@ public sealed class LabEintrag
     public string Seite { get; init; }
     public string IconDatei { get; init; }
     public string TitelDatei { get; init; }
-    /// <summary>Die Website-Kachel enthält Icon und Titel schon. Sonst zeichnet die Karte sie darüber.</summary>
+    /// <summary>Die Website-Kachel enthält Icon und Titel schon. Die Oberfläche zeichnet die Karte nativ und nutzt das Titelbild nicht.</summary>
     public bool TitelIstKachel { get; init; }
+    public string CodeDatei { get; init; }
+    public IReadOnlyList<CodeZeile> Code { get; init; } = Array.Empty<CodeZeile>();
 }
 
 public static class Katalog
@@ -50,7 +52,13 @@ public static class Katalog
             Seite = "https://geringdigital.de/jslab/",
             IconDatei = "jslab.ico",
             TitelDatei = "jslab-titel.png",
-            TitelIstKachel = true
+            TitelIstKachel = false,
+            CodeDatei = "start.js",
+            Code = new[]
+            {
+                CodeBau.Zeile(CodeBau.Schlussel("const"), CodeBau.Text(" name = "), CodeBau.Zeichen("\"Lab\""), CodeBau.Text(";")),
+                CodeBau.Zeile(CodeBau.Text("console.log(name);"))
+            }
         },
         new LabEintrag
         {
@@ -60,7 +68,7 @@ public static class Katalog
             Beschreibung = "Der interaktive Python-Trainer",
             Kurz = "Python Schritt für Schritt",
             Farbwort = "Python",
-            Farbe = "#FFD43B",
+            Farbe = "#79B5E5",
             Repo = "willigering/PythonLab",
             SetupName = "PythonLab-Setup.exe",
             ExeName = "PythonLab.exe",
@@ -70,7 +78,13 @@ public static class Katalog
             Seite = "https://geringdigital.de/pythonlab/",
             IconDatei = "pythonlab.ico",
             TitelDatei = "pythonlab-titel.png",
-            TitelIstKachel = true
+            TitelIstKachel = false,
+            CodeDatei = "start.py",
+            Code = new[]
+            {
+                CodeBau.Zeile(CodeBau.Schlussel("for"), CodeBau.Text(" i "), CodeBau.Schlussel("in"), CodeBau.Text(" range(5):")),
+                CodeBau.Zeile(CodeBau.Text("    print(i)"))
+            }
         },
         new LabEintrag
         {
@@ -78,7 +92,7 @@ public static class Katalog
             Name = "C#Lab",
             Kuerzel = "C#",
             Beschreibung = "Der interaktive C#-Trainer",
-            Kurz = "C# verstehen und anwenden",
+            Kurz = "C# und .NET",
             Farbwort = "C#",
             Farbe = "#3FCB6E",
             // Sichtbarer Name ist C#Lab. Release, Exe und Registry heißen weiterhin SharpLab.
@@ -91,7 +105,13 @@ public static class Katalog
             Seite = "https://geringdigital.de/sharplab/",
             IconDatei = "csharplab.ico",
             TitelDatei = "csharplab-titel.png",
-            TitelIstKachel = true
+            TitelIstKachel = false,
+            CodeDatei = "Program.cs",
+            Code = new[]
+            {
+                CodeBau.Zeile(CodeBau.Schlussel("string"), CodeBau.Text(" name = "), CodeBau.Zeichen("\"Lab\""), CodeBau.Text(";")),
+                CodeBau.Zeile(CodeBau.Text("Console.WriteLine(name);"))
+            }
         },
         new LabEintrag
         {
@@ -99,7 +119,7 @@ public static class Katalog
             Name = "SQLLab",
             Kuerzel = "SQL",
             Beschreibung = "Der interaktive SQL-Trainer",
-            Kurz = "SQL und Datenbanken lernen",
+            Kurz = "SQL und Datenbanken",
             Farbwort = "SQL",
             Farbe = "#3AA0FF",
             Repo = "willigering/SQLLab",
@@ -111,7 +131,14 @@ public static class Katalog
             Seite = "",
             IconDatei = "sqllab.ico",
             TitelDatei = "sqllab-titel.png",
-            TitelIstKachel = false
+            TitelIstKachel = false,
+            CodeDatei = "abfrage.sql",
+            Code = new[]
+            {
+                CodeBau.Zeile(CodeBau.Schlussel("SELECT"), CodeBau.Text(" name")),
+                CodeBau.Zeile(CodeBau.Schlussel("FROM"), CodeBau.Text(" students")),
+                CodeBau.Zeile(CodeBau.Schlussel("WHERE"), CodeBau.Text(" active = 1;"))
+            }
         }
     };
 }

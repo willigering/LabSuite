@@ -37,7 +37,7 @@ public class KatalogTests
     public void FarbenStammenAusDenLabs()
     {
         Assert.Equal("#F7DF1E", Katalog.Alle.Single(lab => lab.Id == "jslab").Farbe);
-        Assert.Equal("#FFD43B", Katalog.Alle.Single(lab => lab.Id == "pythonlab").Farbe);
+        Assert.Equal("#79B5E5", Katalog.Alle.Single(lab => lab.Id == "pythonlab").Farbe);
         Assert.Equal("#3AA0FF", Katalog.Alle.Single(lab => lab.Id == "sqllab").Farbe);
     }
 
@@ -45,9 +45,12 @@ public class KatalogTests
     public void SuiteIstKeinLabInDerListe()
     {
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Id == "labsuite");
+        Assert.Equal("DEV Suite", Produkt.Name);
+        Assert.Equal("LabSuite.exe", Produkt.ExeName);
         Assert.Equal("LabSuite-Setup.exe", Produkt.Suite.SetupName);
         Assert.Equal("willigering/LabSuite", Produkt.Suite.Repo);
-        Assert.Equal("LabSuite/0.1.0 (Gering Digital)", Produkt.UserAgent);
+        Assert.Equal("LabSuite/" + Produkt.Version + " (Gering Digital)", Produkt.UserAgent);
+        Assert.DoesNotContain("Werkzeuge", Produkt.Name, StringComparison.OrdinalIgnoreCase);
     }
 }
 
@@ -286,7 +289,7 @@ public class ReleaseTests
         var client = new GithubReleases(http);
         var info = await client.Latest(Katalog.Alle.Single(lab => lab.Id == "sqllab"), CancellationToken.None);
         Assert.False(info.Veroeffentlicht);
-        Assert.Contains("LabSuite/0.1.0", gesehen);
+        Assert.Contains("LabSuite/" + Produkt.Version, gesehen);
     }
 
     [Fact]

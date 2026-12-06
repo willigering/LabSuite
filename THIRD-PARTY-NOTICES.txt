@@ -1,4 +1,4 @@
-Gering Digital Lab Suite
+DEV Suite
 Copyright (c) 2026 Willi Gering, Gering Digital
 
 Die Suite selbst steht unter der MIT-Lizenz (siehe LICENSE).

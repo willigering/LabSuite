@@ -11,6 +11,41 @@ public sealed class Einstellungen
     [JsonPropertyName("updateBeimStart")]
     public bool UpdateBeimStart { get; set; } = true;
 
+    [JsonPropertyName("portablePfade")]
+    public Dictionary<string, string> PortablePfade { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public string PortablePfad(string id)
+    {
+        if (PortablePfade == null || string.IsNullOrWhiteSpace(id))
+            return null;
+        foreach (var paar in PortablePfade)
+        {
+            if (string.Equals(paar.Key, id, StringComparison.OrdinalIgnoreCase))
+                return string.IsNullOrWhiteSpace(paar.Value) ? null : paar.Value.Trim();
+        }
+        return null;
+    }
+
+    public void SetzePortable(string id, string pfad)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return;
+        PortablePfade ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        string alt = null;
+        foreach (var schluessel in PortablePfade.Keys)
+        {
+            if (string.Equals(schluessel, id, StringComparison.OrdinalIgnoreCase))
+            {
+                alt = schluessel;
+                break;
+            }
+        }
+        if (alt != null)
+            PortablePfade.Remove(alt);
+        if (!string.IsNullOrWhiteSpace(pfad))
+            PortablePfade[id] = pfad.Trim();
+    }
+
     public static string StandardOrt()
     {
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -36,6 +71,7 @@ public sealed class Einstellungen
                 return standard;
             if (string.IsNullOrWhiteSpace(gelesen.InstallationsOrt))
                 gelesen.InstallationsOrt = StandardOrt();
+            gelesen.PortablePfade ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             return gelesen;
         }
         catch (JsonException)

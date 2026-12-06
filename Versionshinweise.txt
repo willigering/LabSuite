@@ -1,2 +1,8 @@
-Lab Suite 0.1.0
-Erste Fassung. Startet JSLab, PythonLab, C#Lab und SQLLab, prüft die GitHub-Releases und installiert Updates. Lernstände bleiben erhalten.
+DEV Suite 0.2.0
+Sichtbarer Name ist DEV Suite. Programmdatei, Installationsordner, Registry und Update-Dateien heißen weiterhin LabSuite, damit vorhandene Installationen am selben Ort aktualisiert werden.
+
+Die Kacheln werden nativ gezeichnet: Name, Icon, Codeausschnitt, Status und Aktionen. Die früheren Titelbilder sind nicht mehr der Kachelhintergrund.
+Navigation: Alle Apps, Installiert, Updates, Downloads, Einstellungen.
+Ein Download lässt sich abbrechen, bevor der Installer startet. Die angefangene Datei wird dann gelöscht. Ein laufender Installer wird nicht beendet.
+Öffnen bleibt erreichbar, auch wenn ein Update vorhanden ist.
+Ein portabler Ordner kann manuell hinzugefügt werden. Dabei wird nur der Pfad gespeichert.

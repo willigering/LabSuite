@@ -9,14 +9,15 @@
     <RootNamespace>LabSuite</RootNamespace>
     <AssemblyName>LabSuite</AssemblyName>
     <ApplicationIcon>Ressourcen\app.ico</ApplicationIcon>
-    <Version>0.1.0</Version>
-    <Product>Gering Digital Lab Suite</Product>
-    <Title>Gering Digital Lab Suite</Title>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.2.0</Version>
+    <Product>DEV Suite</Product>
+    <Title>DEV Suite</Title>
     <Authors>Willi Gering</Authors>
     <Company>Gering Digital</Company>
     <Copyright>Copyright (c) 2026 Willi Gering, Gering Digital</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Description>Gemeinsamer Startplatz für die IT-Lernprogramme von Gering Digital</Description>
+    <Description>Installiert, öffnet und aktualisiert die IT-Lernprogramme von Gering Digital.</Description>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>

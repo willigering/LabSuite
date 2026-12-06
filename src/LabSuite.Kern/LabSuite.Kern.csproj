@@ -5,11 +5,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>LabSuite</RootNamespace>
     <AssemblyName>LabSuite.Kern</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Willi Gering</Authors>
     <Company>Gering Digital</Company>
     <Copyright>Copyright (c) 2026 Willi Gering, Gering Digital</Copyright>
-    <Description>Gemeinsame Logik der Gering Digital Lab Suite</Description>
+    <Description>Gemeinsame Logik der DEV Suite. Die Assembly bleibt LabSuite.Kern.</Description>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
   </PropertyGroup>
 </Project>

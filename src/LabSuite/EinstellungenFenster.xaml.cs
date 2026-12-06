@@ -4,9 +4,12 @@ namespace LabSuite;
 
 public partial class EinstellungenFenster : Window
 {
+    private readonly Einstellungen _vorhanden;
+
     public EinstellungenFenster(Einstellungen vorhanden)
     {
         InitializeComponent();
+        _vorhanden = vorhanden;
         Ort.Text = string.IsNullOrWhiteSpace(vorhanden?.InstallationsOrt) ? Einstellungen.StandardOrt() : vorhanden.InstallationsOrt;
         BeimStart.IsChecked = vorhanden == null || vorhanden.UpdateBeimStart;
     }
@@ -44,7 +47,8 @@ public partial class EinstellungenFenster : Window
         Ergebnis = new Einstellungen
         {
             InstallationsOrt = ort,
-            UpdateBeimStart = BeimStart.IsChecked == true
+            UpdateBeimStart = BeimStart.IsChecked == true,
+            PortablePfade = _vorhanden?.PortablePfade ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         };
         DialogResult = true;
     }

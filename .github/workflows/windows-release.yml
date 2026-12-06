@@ -1,4 +1,4 @@
-name: Lab Suite Windows-Release
+name: DEV Suite Windows-Release
 
 on:
   workflow_dispatch:
@@ -49,8 +49,8 @@ jobs:
         shell: bash
         run: |
           FLAGS="--latest"
-          { echo "Lab Suite ${RELEASE_TAG#v}"; echo; echo "SHA-256:"; cat release/LabSuite-Windows.zip.sha256 release/LabSuite-Setup.exe.sha256; } > release/notes.txt
-          gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Lab Suite ${RELEASE_TAG#v}" \
+          { echo "DEV Suite ${RELEASE_TAG#v}"; echo; echo "SHA-256:"; cat release/LabSuite-Windows.zip.sha256 release/LabSuite-Setup.exe.sha256; } > release/notes.txt
+          gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "DEV Suite ${RELEASE_TAG#v}" \
             --notes-file release/notes.txt $FLAGS \
             release/LabSuite-Windows.zip release/LabSuite-Windows.zip.sha256 \
             release/LabSuite-Setup.exe release/LabSuite-Setup.exe.sha256
