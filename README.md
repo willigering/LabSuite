@@ -14,7 +14,8 @@ Windows-Startplatz für die IT-Lernprogramme von Gering Digital.
 | JSLab | JSLab | willigering/JSLab |
 | PythonLab | PythonLab | willigering/PythonLab |
 | C#Lab | SharpLab (ein Programm, eine Karte) | willigering/SharpLab |
-| SQLLab | SQLLab | erscheint, sobald ein Release liegt |
+| SQLLab | SQLLab | willigering/SQLLab |
+| NetLab | NetLab | willigering/NetLab |
 
 Ein weiteres Lernprogramm kommt als Eintrag in `src/LabSuite.Kern/Katalog.cs` dazu.
 

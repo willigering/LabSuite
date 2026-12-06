@@ -34,3 +34,22 @@ public static class Ecken
         element.Clip = new RectangleGeometry(new Rect(0, 0, element.ActualWidth, element.ActualHeight), radius, radius);
     }
 }
+
+/// <summary>Titelbild im Format 16:9, vollständig sichtbar, nichts wird abgeschnitten.</summary>
+public sealed class Titelstreifen : System.Windows.Controls.Decorator
+{
+    protected override Size MeasureOverride(Size constraint)
+    {
+        var breite = double.IsInfinity(constraint.Width) ? 320 : Math.Max(0, constraint.Width);
+        var hoehe = breite * 9 / 16;
+        Child?.Measure(new Size(breite, hoehe));
+        return new Size(breite, hoehe);
+    }
+
+    protected override Size ArrangeOverride(Size arrangeSize)
+    {
+        var hoehe = arrangeSize.Width * 9 / 16;
+        Child?.Arrange(new Rect(0, 0, arrangeSize.Width, hoehe));
+        return new Size(arrangeSize.Width, hoehe);
+    }
+}

@@ -1,5 +1,11 @@
+DEV Suite 0.2.2
+NetLab steht als eigene Karte im Katalog. Lernstände unter %AppData%\NetLab löscht die Suite nicht.
 DEV Suite 0.2.1
+Die Titelbilder von C#Lab und SQLLab zeigen dieselbe schräge Fensteranordnung wie JSLab und PythonLab. Dieselben Bilder liegen auf geringdigital.de.
 Ein Update der Suite schließt das Fenster, installiert und öffnet die DEV Suite danach wieder. Der stille Installer wartet, bis die laufende Programmdatei frei ist.
+Die Rückfrage vor dem Update öffnet sich. Ein Fehler in den Dialogschaltflächen hat die DEV Suite bisher beim Klick sofort geschlossen.
+Die Anwendungskacheln zeigen das Titelbild der Website, darunter Name, Kurzbeschreibung, Status, Version und Aktionen. „Alle aktualisieren“ bleibt sichtbar und ist ausgegraut, solange kein Update bereitsteht.
+Die Kacheln sind kleiner und stehen zu dritt, im breiten Fenster zu viert. Das Logo steht nur noch im Titelbild. Die Icon-Datei von SQLLab ist eine Kopie des JSLab-Zeichens und wird nicht mehr extra angezeigt.
 
 Sichtbarer Name ist DEV Suite. Programmdatei, Installationsordner, Registry und Update-Dateien heißen weiterhin LabSuite, damit vorhandene Installationen am selben Ort aktualisiert werden.
 

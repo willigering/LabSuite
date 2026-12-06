@@ -73,7 +73,7 @@ public static class Dialoge
         return fenster;
     }
 
-    private static Button Knopf(string text, bool primaer)
+    internal static Button Knopf(string text, bool primaer)
     {
         var knopf = new Button
         {
@@ -88,7 +88,7 @@ public static class Dialoge
             Cursor = System.Windows.Input.Cursors.Hand
         };
         var hintergrund = knopf.Background;
-        knopf.Template = new ControlTemplate(typeof(Button));
+        var vorlage = new ControlTemplate(typeof(Button));
         var rahmen = new FrameworkElementFactory(typeof(Border));
         rahmen.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));
         rahmen.SetValue(Border.BackgroundProperty, hintergrund);
@@ -99,7 +99,9 @@ public static class Dialoge
         inhalt.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
         inhalt.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
         rahmen.AppendChild(inhalt);
-        knopf.Template.VisualTree = rahmen;
+        // Die Vorlage versiegelt sich, sobald sie der Schaltfläche gehört. Der Baum muss vorher stehen.
+        vorlage.VisualTree = rahmen;
+        knopf.Template = vorlage;
         return knopf;
     }
 }

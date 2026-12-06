@@ -104,7 +104,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public bool AppsSichtbar => _ansicht is Ansicht.Alle or Ansicht.Installiert or Ansicht.Updates;
     public bool DownloadsSichtbar => _ansicht == Ansicht.Downloads;
     public bool EinstellungenSichtbar => _ansicht == Ansicht.Einstellungen;
-    public bool AlleAktualisierenSichtbar => AnzahlUpdates > 0;
+    public bool AlleAktualisierenAktiv => !_prueft && AnzahlUpdates > 0;
     public bool DownloadsLeer => Downloads.Count == 0;
 
     private async void Fenster_Loaded(object sender, RoutedEventArgs e)
@@ -124,7 +124,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             On(nameof(SeitenBreite));
         }
         var seite = _kompakt ? 72 : 224;
-        var spalten = ActualWidth - seite < 980 ? 1 : 2;
+        var inhalt = ActualWidth - seite - 56;
+        var spalten = inhalt < 520 ? 1 : inhalt < 820 ? 2 : inhalt < 1120 ? 3 : 4;
         var raster = FindeRaster(KartenListe);
         if (raster != null && raster.Columns != spalten)
             raster.Columns = spalten;
@@ -304,7 +305,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return;
         _prueft = true;
         PruefenKnopf.IsEnabled = false;
-        AlleKnopf.IsEnabled = false;
+        On(nameof(AlleAktualisierenAktiv));
         SetzeStatus("Updates werden geprüft …", true);
         try
         {
@@ -350,7 +351,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (IsLoaded)
             {
                 PruefenKnopf.IsEnabled = true;
-                AlleKnopf.IsEnabled = true;
+                On(nameof(AlleAktualisierenAktiv));
             }
         }
     }
@@ -796,7 +797,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         On(nameof(AnzahlUpdates));
         On(nameof(Untertitel));
         On(nameof(FussZeile));
-        On(nameof(AlleAktualisierenSichtbar));
+        On(nameof(AlleAktualisierenAktiv));
     }
 
     private void MeldeAnsicht()

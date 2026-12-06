@@ -5,12 +5,13 @@ namespace LabSuite.Tests;
 public class DevSuiteTests
 {
     [Fact]
-    public void JedeKachelHatNativenCodeUndKeineTitelkarte()
+    public void JedeKachelNutztTitelbildUndLogo()
     {
         foreach (var lab in Katalog.Alle)
         {
-            Assert.False(string.IsNullOrWhiteSpace(lab.CodeDatei));
-            Assert.NotEmpty(lab.Code);
+            Assert.False(string.IsNullOrWhiteSpace(lab.TitelDatei));
+            Assert.EndsWith(".png", lab.TitelDatei, StringComparison.OrdinalIgnoreCase);
+            Assert.False(string.IsNullOrWhiteSpace(lab.IconDatei));
             Assert.False(lab.TitelIstKachel);
             Assert.DoesNotContain("Werkzeuge", lab.Kurz ?? "", StringComparison.OrdinalIgnoreCase);
         }

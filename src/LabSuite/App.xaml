@@ -172,7 +172,10 @@
                 <Setter TargetName="Rand" Property="BorderBrush" Value="#F4F4F6"/>
               </Trigger>
               <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Opacity" Value="0.4"/>
+                <Setter TargetName="Rand" Property="Background" Value="#2C2C38"/>
+                <Setter TargetName="Rand" Property="BorderBrush" Value="#454556"/>
+                <Setter Property="Foreground" Value="#C8C8D6"/>
+                <Setter Property="Cursor" Value="Arrow"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -205,10 +208,10 @@
                 <Setter TargetName="Rand" Property="BorderBrush" Value="#F4F4F6"/>
               </Trigger>
               <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="Rand" Property="Background" Value="#14141C"/>
-                <Setter TargetName="Rand" Property="BorderBrush" Value="#292934"/>
-                <Setter Property="Foreground" Value="#747484"/>
-                <Setter Property="Opacity" Value="0.55"/>
+                <Setter TargetName="Rand" Property="Background" Value="#1A1A24"/>
+                <Setter TargetName="Rand" Property="BorderBrush" Value="#3A3A48"/>
+                <Setter Property="Foreground" Value="#B4B4C4"/>
+                <Setter Property="Cursor" Value="Arrow"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>

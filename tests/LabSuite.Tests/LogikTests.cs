@@ -7,14 +7,15 @@ namespace LabSuite.Tests;
 public class KatalogTests
 {
     [Fact]
-    public void GenauVierLernlabsUndEinCsharp()
+    public void GenauFuenfLernlabsUndEinCsharp()
     {
-        Assert.Equal(4, Katalog.Alle.Count);
+        Assert.Equal(5, Katalog.Alle.Count);
         Assert.Single(Katalog.Alle, lab => lab.Name == "C#Lab");
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Name == "SharpLab");
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Name.Contains("Convy", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Name.Contains("Desk", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(Katalog.Alle, lab => lab.Name == "SQLLab");
+        Assert.Contains(Katalog.Alle, lab => lab.Name == "NetLab");
         Assert.Contains(Katalog.Alle, lab => lab.Name == "JSLab");
         Assert.Contains(Katalog.Alle, lab => lab.Name == "PythonLab");
         Assert.Equal(Katalog.Alle.Count, Katalog.Alle.Select(lab => lab.Id).Distinct().Count());
@@ -39,6 +40,12 @@ public class KatalogTests
         Assert.Equal("#F7DF1E", Katalog.Alle.Single(lab => lab.Id == "jslab").Farbe);
         Assert.Equal("#79B5E5", Katalog.Alle.Single(lab => lab.Id == "pythonlab").Farbe);
         Assert.Equal("#3AA0FF", Katalog.Alle.Single(lab => lab.Id == "sqllab").Farbe);
+        var netlab = Katalog.Alle.Single(lab => lab.Id == "netlab");
+        Assert.Equal("#00D9DF", netlab.Farbe);
+        Assert.Equal("willigering/NetLab", netlab.Repo);
+        Assert.Equal("NetLab-Setup.exe", netlab.SetupName);
+        Assert.Equal("NetLab.exe", netlab.ExeName);
+        Assert.Equal("https://geringdigital.de/netlab/", netlab.Seite);
     }
 
     [Fact]
@@ -156,6 +163,7 @@ public class InstallationTests
         Assert.DoesNotContain("AppData", datei + argumente);
         Assert.True(DatenSchutz.IstGeschuetzt("CSharpLernen"));
         Assert.True(DatenSchutz.IstGeschuetzt("JSLab"));
+        Assert.True(DatenSchutz.IstGeschuetzt("NetLab"));
         Assert.False(DatenSchutz.IstGeschuetzt("DeskRecall"));
     }
 }

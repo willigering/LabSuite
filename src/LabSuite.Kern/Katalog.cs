@@ -23,7 +23,7 @@ public sealed class LabEintrag
     public string Seite { get; init; }
     public string IconDatei { get; init; }
     public string TitelDatei { get; init; }
-    /// <summary>Die Website-Kachel enthält Icon und Titel schon. Die Oberfläche zeichnet die Karte nativ und nutzt das Titelbild nicht.</summary>
+    /// <summary>Das Titelbild füllt den oberen Bereich der Karte. Name, Status und Aktionen stehen darunter.</summary>
     public bool TitelIstKachel { get; init; }
     public string CodeDatei { get; init; }
     public IReadOnlyList<CodeZeile> Code { get; init; } = Array.Empty<CodeZeile>();
@@ -138,6 +138,31 @@ public static class Katalog
                 CodeBau.Zeile(CodeBau.Schlussel("SELECT"), CodeBau.Text(" name")),
                 CodeBau.Zeile(CodeBau.Schlussel("FROM"), CodeBau.Text(" students")),
                 CodeBau.Zeile(CodeBau.Schlussel("WHERE"), CodeBau.Text(" active = 1;"))
+            }
+        },
+        new LabEintrag
+        {
+            Id = "netlab",
+            Name = "NetLab",
+            Kuerzel = "NL",
+            Beschreibung = "Die interaktive Netzwerkwerkstatt",
+            Kurz = "Netze verstehen und prüfen",
+            Farbwort = "Netzwerk",
+            Farbe = "#00D9DF",
+            Repo = "willigering/NetLab",
+            SetupName = "NetLab-Setup.exe",
+            ExeName = "NetLab.exe",
+            UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\NetLab",
+            AppKey = @"Software\Gering Digital\NetLab",
+            StandardOrdner = "NetLab",
+            Seite = "https://geringdigital.de/netlab/",
+            IconDatei = "netlab.ico",
+            TitelDatei = "netlab-titel.png",
+            TitelIstKachel = false,
+            CodeDatei = "ping",
+            Code = new[]
+            {
+                CodeBau.Zeile(CodeBau.Text("ping 192.168.20.10"))
             }
         }
     };

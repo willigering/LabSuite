@@ -22,6 +22,16 @@ public partial class App : Application
                 File.AppendAllText(Path.Combine(ordner, "fehler.log"), DateTime.Now.ToString("s") + " " + ev.Exception + Environment.NewLine);
             }
             catch (IOException) { }
+            ev.Handled = true;
+            try
+            {
+                MessageBox.Show(
+                    "Das hat nicht geklappt: " + ev.Exception.Message,
+                    Produkt.Name,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            catch (InvalidOperationException) { }
         };
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         _mutex = new Mutex(false, @"Local\GeringDigital.LabSuite");

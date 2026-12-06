@@ -1,25 +1,14 @@
 using System.ComponentModel;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace LabSuite;
 
-public sealed class CodeTeilAnzeige
-{
-    public string Text { get; init; }
-    public Brush Vordergrund { get; init; }
-}
-
-public sealed class CodeZeileAnzeige
-{
-    public IReadOnlyList<CodeTeilAnzeige> Teile { get; init; } = Array.Empty<CodeTeilAnzeige>();
-}
-
 public sealed class LabKarte : INotifyPropertyChanged
 {
-    private static readonly Brush TextPinsel = Frost(Color.FromRgb(0xD4, 0xD4, 0xDE));
-    private static readonly Brush StringPinsel = Frost(Color.FromRgb(0xA5, 0xC5, 0xA5));
     private static readonly Brush GutPunkt = Frost(Color.FromRgb(0x3F, 0xCB, 0x6E));
     private static readonly Brush GutText = Frost(Color.FromRgb(0x91, 0xDB, 0xAA));
     private static readonly Brush UpdatePunkt = Frost(Color.FromRgb(0xC0, 0x84, 0xFC));
@@ -29,9 +18,6 @@ public sealed class LabKarte : INotifyPropertyChanged
     private static readonly Brush NeutralPunkt = Frost(Color.FromRgb(0x7D, 0x7D, 0x90));
     private static readonly Brush NeutralText = Frost(Color.FromRgb(0xB8, 0xB8, 0xC5));
 
-    private readonly string _davor;
-    private readonly string _wort;
-    private readonly string _danach;
     private LabZustand _zustand = LabZustand.NichtInstalliert;
     private string _installierteVersion;
     private string _verfuegbareVersion;
@@ -67,16 +53,12 @@ public sealed class LabKarte : INotifyPropertyChanged
         var pinsel = new SolidColorBrush(Farbe);
         pinsel.Freeze();
         FarbePinsel = pinsel;
-        var rand = Color.FromArgb(0x55, Farbe.R, Farbe.G, Farbe.B);
-        var randPinsel = new SolidColorBrush(rand);
-        randPinsel.Freeze();
-        CodeRand = randPinsel;
-        ArtHintergrund = Verlauf(Farbe);
-        var teile = TextTeilen.Farbwort(eintrag.Beschreibung, eintrag.Farbwort);
-        _davor = teile.Davor;
-        _wort = teile.Wort;
-        _danach = teile.Danach;
-        CodeZeilen = BaueCode(eintrag.Code, FarbePinsel);
+        KartenGrund = KartenVerlauf(eintrag.Id);
+        KartenRand = Rand(eintrag.Id);
+        TitelGrund = TitelFlaeche(eintrag.Id);
+        TitelLinie = TitelKante(eintrag.Id);
+        NameFarbe = NamePinsel(eintrag.Id);
+        Titelbild = LadeBild(eintrag.TitelDatei, 0);
         Anzeige();
     }
 
@@ -87,12 +69,12 @@ public sealed class LabKarte : INotifyPropertyChanged
     public ReleaseInfo Release { get; private set; }
     public Color Farbe { get; }
     public Brush FarbePinsel { get; }
-    public Brush CodeRand { get; }
-    public Brush ArtHintergrund { get; }
-    public IReadOnlyList<CodeZeileAnzeige> CodeZeilen { get; }
-    public string Davor => _davor;
-    public string Wort => _wort;
-    public string Danach => _danach;
+    public Brush KartenGrund { get; }
+    public Brush KartenRand { get; }
+    public Brush TitelGrund { get; }
+    public Brush TitelLinie { get; }
+    public Brush NameFarbe { get; }
+    public ImageSource Titelbild { get; }
     public LabZustand Zustand => _zustand;
     public string InstallierteVersion => _installierteVersion;
     public string VerfuegbareVersion => _verfuegbareVersion;
@@ -395,45 +377,101 @@ public sealed class LabKarte : INotifyPropertyChanged
         On(nameof(Beschaeftigt));
     }
 
-    private static IReadOnlyList<CodeZeileAnzeige> BaueCode(IReadOnlyList<CodeZeile> zeilen, Brush akzent)
+    private static Brush KartenVerlauf(string id)
     {
-        if (zeilen == null || zeilen.Count == 0)
-            return Array.Empty<CodeZeileAnzeige>();
-        var liste = new List<CodeZeileAnzeige>(zeilen.Count);
-        foreach (var zeile in zeilen)
+        var (oben, mitte, unten) = id switch
         {
-            var teile = new List<CodeTeilAnzeige>();
-            if (zeile.Teile != null)
-            {
-                foreach (var teil in zeile.Teile)
-                {
-                    Brush farbe = TextPinsel;
-                    if (teil.Art == "kw")
-                        farbe = akzent;
-                    else if (teil.Art == "str")
-                        farbe = StringPinsel;
-                    teile.Add(new CodeTeilAnzeige { Text = teil.Text ?? "", Vordergrund = farbe });
-                }
-            }
-            liste.Add(new CodeZeileAnzeige { Teile = teile });
-        }
-        return liste;
-    }
-
-    private static Brush Verlauf(Color farbe)
-    {
-        var pinsel = new RadialGradientBrush
-        {
-            GradientOrigin = new Point(0.92, 0.08),
-            Center = new Point(0.92, 0.08),
-            RadiusX = 0.85,
-            RadiusY = 1
+            "jslab" => ("#1C1C16", "#161614", "#141414"),
+            "pythonlab" => ("#141A26", "#0E121B", "#090B10"),
+            "csharplab" => ("#141C16", "#0E1511", "#0B0F0C"),
+            _ => ("#121A24", "#0E141C", "#0A1016")
         };
-        pinsel.GradientStops.Add(new GradientStop(Color.FromArgb(0x28, farbe.R, farbe.G, farbe.B), 0));
-        pinsel.GradientStops.Add(new GradientStop(Color.FromRgb(0x13, 0x13, 0x1D), 0.75));
+        var pinsel = new LinearGradientBrush
+        {
+            StartPoint = new Point(0.12, 0),
+            EndPoint = new Point(0.88, 1)
+        };
+        pinsel.GradientStops.Add(new GradientStop(Hex(oben), 0));
+        pinsel.GradientStops.Add(new GradientStop(Hex(mitte), 0.48));
+        pinsel.GradientStops.Add(new GradientStop(Hex(unten), 1));
         pinsel.Freeze();
         return pinsel;
     }
+
+    private static Brush Rand(string id)
+    {
+        var hex = id switch
+        {
+            "jslab" => "#F7DF1E",
+            "pythonlab" => "#FFD43B",
+            "csharplab" => "#3FCB6E",
+            _ => "#3AA0FF"
+        };
+        return Frost(MitAlpha(Hex(hex), 0x66));
+    }
+
+    private static Brush TitelFlaeche(string id)
+    {
+        var hex = id switch
+        {
+            "jslab" => "#141414",
+            "pythonlab" => "#090B10",
+            "csharplab" => "#0B0F0C",
+            _ => "#0A1016"
+        };
+        return Frost(Hex(hex));
+    }
+
+    private static Brush TitelKante(string id)
+    {
+        var hex = id switch
+        {
+            "jslab" => "#C8C4B0",
+            "pythonlab" => "#4B8BBE",
+            "csharplab" => "#2A8A4C",
+            _ => "#3AA0FF"
+        };
+        return Frost(MitAlpha(Hex(hex), 0x66));
+    }
+
+    private static Brush NamePinsel(string id)
+    {
+        var hex = id switch
+        {
+            "jslab" => "#FFE56A",
+            "pythonlab" => "#FFE073",
+            "csharplab" => "#ABDFBD",
+            _ => "#C5E4FF"
+        };
+        return Frost(Hex(hex));
+    }
+
+    private static ImageSource LadeBild(string datei, int pixelBreite)
+    {
+        if (string.IsNullOrWhiteSpace(datei))
+            return null;
+        try
+        {
+            var bild = new BitmapImage();
+            bild.BeginInit();
+            bild.UriSource = new Uri("pack://application:,,,/Ressourcen/" + datei, UriKind.Absolute);
+            bild.CacheOption = BitmapCacheOption.OnLoad;
+            if (pixelBreite > 0)
+                bild.DecodePixelWidth = pixelBreite;
+            bild.EndInit();
+            if (bild.CanFreeze)
+                bild.Freeze();
+            return bild;
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or InvalidOperationException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private static Color Hex(string text) => (Color)ColorConverter.ConvertFromString(text);
+
+    private static Color MitAlpha(Color farbe, byte alpha) => Color.FromArgb(alpha, farbe.R, farbe.G, farbe.B);
 
     private static Brush Frost(Color farbe)
     {
