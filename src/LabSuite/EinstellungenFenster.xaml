@@ -6,6 +6,7 @@
         Background="#101016" Foreground="#F4F4F6" FontFamily="Segoe UI"
         ShowInTaskbar="False">
   <Border BorderBrush="#5B3A86" BorderThickness="1" Padding="22">
+    <ScrollViewer x:Name="InhaltScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel>
       <TextBlock Text="Einstellungen" FontSize="20" FontWeight="SemiBold" Foreground="#F4F4F6"/>
       <TextBlock Text="Neue Labs werden in diesem Ordner installiert. Schon installierte Labs bleiben an ihrem Ort und werden dort aktualisiert."
@@ -28,5 +29,6 @@
         <Button Content="Speichern" Click="Speichern_Click" Style="{StaticResource ViolettKnopf}"/>
       </StackPanel>
     </StackPanel>
+    </ScrollViewer>
   </Border>
 </Window>

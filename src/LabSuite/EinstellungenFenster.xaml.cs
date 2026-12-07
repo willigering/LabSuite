@@ -9,6 +9,7 @@ public partial class EinstellungenFenster : Window
     public EinstellungenFenster(Einstellungen vorhanden)
     {
         InitializeComponent();
+        InhaltScroll.MaxHeight = Math.Max(160, SystemParameters.WorkArea.Height - 120);
         _vorhanden = vorhanden;
         Ort.Text = string.IsNullOrWhiteSpace(vorhanden?.InstallationsOrt) ? Einstellungen.StandardOrt() : vorhanden.InstallationsOrt;
         BeimStart.IsChecked = vorhanden == null || vorhanden.UpdateBeimStart;

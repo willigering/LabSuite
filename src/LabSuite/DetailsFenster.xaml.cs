@@ -10,6 +10,7 @@ public partial class DetailsFenster : Window
     public DetailsFenster(LabKarte karte)
     {
         InitializeComponent();
+        InhaltScroll.MaxHeight = Math.Max(160, SystemParameters.WorkArea.Height - 160);
         _karte = karte;
         NameText.Text = karte.Eintrag.Name;
         BeschreibungText.Text = karte.Eintrag.Beschreibung;

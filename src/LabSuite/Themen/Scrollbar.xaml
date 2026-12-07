@@ -1,0 +1,256 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+  <!--
+    Zentrale Scrollleiste der DEV Suite.
+    Schiene 8 DIP, Griff darin 6 DIP, abgerundet.
+    GD-Farben: Grund #09090F, Akzent #C084FC, Hover #D8B4FE.
+    Die Schiene bleibt stehen, damit Inhalte beim Ein- und Ausblenden nicht springen und nicht überdeckt werden.
+  -->
+  <sys:Double x:Key="GdScrollBreite">8</sys:Double>
+
+  <Style x:Key="GdScrollSeite" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Opacity" Value="0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="GdScrollGriff" TargetType="Thumb">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Grid Margin="1,2">
+            <Border CornerRadius="3" Background="#A57BDB"/>
+            <Border x:Name="Hover" CornerRadius="3" Background="#C084FC" Opacity="0"/>
+            <Border x:Name="Aktiv" CornerRadius="3" Background="#D8B4FE" Opacity="0"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Aktiv" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Aktiv" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="GdScrollLeiste" TargetType="ScrollBar">
+    <Setter Property="Width" Value="{StaticResource GdScrollBreite}"/>
+    <Setter Property="MinWidth" Value="{StaticResource GdScrollBreite}"/>
+    <Setter Property="MaxWidth" Value="{StaticResource GdScrollBreite}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="#C084FC"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="ContextMenu" Value="{x:Null}"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Cursor" Value="Arrow"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Grid x:Name="Schiene" Background="Transparent" SnapsToDevicePixels="True">
+            <Border x:Name="SchieneHover" Background="#12121A" CornerRadius="4" Opacity="0" IsHitTestVisible="False"/>
+            <Track x:Name="PART_Track" IsDirectionReversed="True"
+                   Orientation="{TemplateBinding Orientation}"
+                   Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value}"
+                   ViewportSize="{TemplateBinding ViewportSize}">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Style="{StaticResource GdScrollSeite}" Command="ScrollBar.PageUpCommand"/>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Style="{StaticResource GdScrollSeite}" Command="ScrollBar.PageDownCommand"/>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Style="{StaticResource GdScrollGriff}" MinHeight="28" MinWidth="0"/>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="SchieneHover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="SchieneHover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="MaxWidth" Value="{x:Static sys:Double.PositiveInfinity}"/>
+        <Setter Property="Height" Value="{StaticResource GdScrollBreite}"/>
+        <Setter Property="MinHeight" Value="{StaticResource GdScrollBreite}"/>
+        <Setter Property="MaxHeight" Value="{StaticResource GdScrollBreite}"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ScrollBar">
+              <Grid Background="Transparent" SnapsToDevicePixels="True">
+                <Border x:Name="SchieneHover" Background="#12121A" CornerRadius="4" Opacity="0" IsHitTestVisible="False"/>
+                <Track x:Name="PART_Track"
+                       Orientation="{TemplateBinding Orientation}"
+                       Minimum="{TemplateBinding Minimum}"
+                       Maximum="{TemplateBinding Maximum}"
+                       Value="{TemplateBinding Value}"
+                       ViewportSize="{TemplateBinding ViewportSize}">
+                  <Track.DecreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource GdScrollSeite}" Command="ScrollBar.PageLeftCommand"/>
+                  </Track.DecreaseRepeatButton>
+                  <Track.IncreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource GdScrollSeite}" Command="ScrollBar.PageRightCommand"/>
+                  </Track.IncreaseRepeatButton>
+                  <Track.Thumb>
+                    <Thumb Style="{StaticResource GdScrollGriff}" MinWidth="28" MinHeight="0"/>
+                  </Track.Thumb>
+                </Track>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Trigger.EnterActions>
+                    <BeginStoryboard>
+                      <Storyboard>
+                        <DoubleAnimation Storyboard.TargetName="SchieneHover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16"/>
+                      </Storyboard>
+                    </BeginStoryboard>
+                  </Trigger.EnterActions>
+                  <Trigger.ExitActions>
+                    <BeginStoryboard>
+                      <Storyboard>
+                        <DoubleAnimation Storyboard.TargetName="SchieneHover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                      </Storyboard>
+                    </BeginStoryboard>
+                  </Trigger.ExitActions>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style TargetType="ScrollBar" BasedOn="{StaticResource GdScrollLeiste}"/>
+
+  <Style x:Key="GdScrollBereich" TargetType="ScrollViewer">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition x:Name="VSpalte" Width="0"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*"/>
+              <RowDefinition x:Name="HZeile" Height="0"/>
+            </Grid.RowDefinitions>
+            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                    Grid.Column="0" Grid.Row="0"
+                                    Margin="{TemplateBinding Padding}"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    CanContentScroll="{TemplateBinding CanContentScroll}"
+                                    CanHorizontallyScroll="False"
+                                    CanVerticallyScroll="False"/>
+            <ScrollBar x:Name="PART_VerticalScrollBar"
+                       Grid.Column="1" Grid.Row="0"
+                       Minimum="0"
+                       Maximum="{TemplateBinding ScrollableHeight}"
+                       ViewportSize="{TemplateBinding ViewportHeight}"
+                       Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                       Cursor="Arrow"
+                       AutomationProperties.AutomationId="VerticalScrollBar"/>
+            <ScrollBar x:Name="PART_HorizontalScrollBar"
+                       Grid.Column="0" Grid.Row="1"
+                       Orientation="Horizontal"
+                       Minimum="0"
+                       Maximum="{TemplateBinding ScrollableWidth}"
+                       ViewportSize="{TemplateBinding ViewportWidth}"
+                       Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                       Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                       Cursor="Arrow"
+                       AutomationProperties.AutomationId="HorizontalScrollBar"/>
+            <Border Grid.Column="1" Grid.Row="1" Background="Transparent"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="VerticalScrollBarVisibility" Value="Auto">
+              <Setter TargetName="VSpalte" Property="Width" Value="8"/>
+            </Trigger>
+            <Trigger Property="VerticalScrollBarVisibility" Value="Visible">
+              <Setter TargetName="VSpalte" Property="Width" Value="8"/>
+            </Trigger>
+            <Trigger Property="HorizontalScrollBarVisibility" Value="Auto">
+              <Setter TargetName="HZeile" Property="Height" Value="8"/>
+            </Trigger>
+            <Trigger Property="HorizontalScrollBarVisibility" Value="Visible">
+              <Setter TargetName="HZeile" Property="Height" Value="8"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ScrollViewer" BasedOn="{StaticResource GdScrollBereich}"/>
+</ResourceDictionary>

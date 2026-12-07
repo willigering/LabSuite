@@ -1,3 +1,5 @@
+DEV Suite 0.2.3
+Die Scrollleisten sind schmal, dunkel und abgerundet, im Violett der Suite. Der Griff hellt sich beim Überfahren auf. Mausrad, Tastatur und Ziehen bleiben nutzbar. Die Schiene bleibt stehen, damit Inhalte beim Ein- und Ausblenden nicht springen.
 DEV Suite 0.2.2
 NetLab steht als eigene Karte im Katalog. Lernstände unter %AppData%\NetLab löscht die Suite nicht.
 DEV Suite 0.2.1

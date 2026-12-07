@@ -45,13 +45,19 @@ public static class Dialoge
             Foreground = Brushes.White,
             TextWrapping = TextWrapping.Wrap
         });
-        root.Children.Add(new TextBlock
+        root.Children.Add(new ScrollViewer
         {
-            Text = text,
             Margin = new Thickness(0, 12, 0, 0),
-            Foreground = new SolidColorBrush(Color.FromRgb(0xC8, 0xC8, 0xD2)),
-            TextWrapping = TextWrapping.Wrap,
-            FontSize = 14
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            MaxHeight = Math.Max(120, SystemParameters.WorkArea.Height - 240),
+            Content = new TextBlock
+            {
+                Text = text,
+                Foreground = new SolidColorBrush(Color.FromRgb(0xC8, 0xC8, 0xD2)),
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = 14
+            }
         });
         var fenster = new Window
         {

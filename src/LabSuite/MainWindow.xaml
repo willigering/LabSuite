@@ -130,8 +130,9 @@
         </DockPanel>
       </Border>
 
-      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0">
-        <StackPanel Margin="28,24,28,20">
+      <!-- 6 DIP frei lassen: der Größenänderungsrand liegt darüber und würde den Griff schlucken. 14 + Leiste 8 + 6 = 28, wie links. -->
+      <ScrollViewer Grid.Column="1" Margin="0,0,6,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0">
+        <StackPanel Margin="28,24,14,20">
           <TextBlock Text="{Binding Ueberschrift}" FontSize="28" FontWeight="SemiBold" Foreground="#F4F4F6"/>
           <TextBlock Text="{Binding Untertitel}" Foreground="#A6A6B6" FontSize="13" Margin="0,6,0,18"/>
 
