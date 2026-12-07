@@ -4,7 +4,7 @@ namespace LabSuite;
 public static class Produkt
 {
     public const string Name = "DEV Suite";
-    public const string Version = "0.2.4";
+    public const string Version = "0.2.5";
     public const string Entwickler = "Willi Gering";
     public const string Firma = "Gering Digital";
     public const string UserAgent = "LabSuite/" + Version + " (Gering Digital)";

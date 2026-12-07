@@ -1,3 +1,8 @@
+DEV Suite 0.2.5
+
+- SQLLab erscheint mit eigenem Symbol statt dem von JSLab.
+- Bei SQLLab führt der Weg zur Webseite jetzt auf geringdigital.de/sqllab/.
+
 DEV Suite 0.2.4
 
 - Fehlgeschlagene Updateprüfungen bleiben sichtbar, auch wenn keine verfügbaren Modulupdates ermittelt werden konnten.

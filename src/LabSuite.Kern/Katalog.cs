@@ -128,7 +128,7 @@ public static class Katalog
             UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SQLLab",
             AppKey = @"Software\Gering Digital\SQLLab",
             StandardOrdner = "SQLLab",
-            Seite = "",
+            Seite = "https://geringdigital.de/sqllab/",
             IconDatei = "sqllab.ico",
             TitelDatei = "sqllab-titel.png",
             TitelIstKachel = false,
