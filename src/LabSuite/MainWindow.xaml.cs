@@ -34,6 +34,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private string _statusZeile = "Bereit";
     private Brush _statusPunkt = PunktBereit;
     private bool _suiteUpdateSichtbar;
+    private bool _suiteAktualisiert;
     private bool _platzhalterSichtbar = true;
     private ReleaseInfo _suiteRelease;
     private Ansicht _ansicht = Ansicht.Alle;
@@ -104,7 +105,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public bool AppsSichtbar => _ansicht is Ansicht.Alle or Ansicht.Installiert or Ansicht.Updates;
     public bool DownloadsSichtbar => _ansicht == Ansicht.Downloads;
     public bool EinstellungenSichtbar => _ansicht == Ansicht.Einstellungen;
-    public bool AlleAktualisierenAktiv => !_prueft && AnzahlUpdates > 0;
+    public bool AlleAktualisierenAktiv => !_prueft && !_suiteAktualisiert && AnzahlUpdates > 0;
     public bool DownloadsLeer => Downloads.Count == 0;
 
     private async void Fenster_Loaded(object sender, RoutedEventArgs e)
@@ -165,13 +166,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private async void AlleAktualisieren_Click(object sender, RoutedEventArgs e)
     {
-        if (_prueft || _alle.Any(k => k.Beschaeftigt))
+        if (_prueft || _suiteAktualisiert || _alle.Any(k => k.Beschaeftigt))
             return;
-        await PruefenAlleAsync();
+        var vollstaendig = await PruefenAlleAsync();
+        if (_leben.IsCancellationRequested)
+            return;
         var offen = _alle.Where(k => k.Zustand == LabZustand.UpdateVerfuegbar).ToList();
         if (offen.Count == 0)
         {
-            SetzeStatus("Kein Update vorhanden.", false);
+            if (vollstaendig && !SuiteUpdateSichtbar)
+                SetzeStatus("Kein Update vorhanden.", false);
             return;
         }
         foreach (var karte in offen)
@@ -299,10 +303,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SetzeStatus("Einstellungen gespeichert.", false);
     }
 
-    private async Task PruefenAlleAsync()
+    private async Task<bool> PruefenAlleAsync()
     {
-        if (_prueft)
-            return;
+        if (_prueft || _suiteAktualisiert)
+            return false;
         _prueft = true;
         PruefenKnopf.IsEnabled = false;
         On(nameof(AlleAktualisierenAktiv));
@@ -313,37 +317,34 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             aufgaben.Add(SuitePruefenAsync());
             await Task.WhenAll(aufgaben);
             if (_leben.IsCancellationRequested)
-                return;
-            var status = "Bereit";
-            var arbeit = false;
-            var fehler = false;
-            if (_alle.Any(k => k.Release != null && !string.IsNullOrEmpty(k.Release.Fehler) && k.Release.Fehler.Contains("zu viele", StringComparison.Ordinal)))
-            {
-                status = "GitHub ist gerade nicht erreichbar (zu viele Anfragen). Bitte später erneut prüfen.";
-                fehler = true;
-            }
+                return false;
+
             var suiteNeu = _suiteRelease != null && _suiteRelease.Veroeffentlicht && Versionen.IstNeuer(_suiteRelease.Version, Produkt.Version);
-            if (suiteNeu)
-            {
-                status = "Für die DEV Suite ist Version " + _suiteRelease.Version + " verfügbar.";
-                arbeit = true;
-            }
-            else if (_suiteRelease != null && !string.IsNullOrEmpty(_suiteRelease.Fehler) && !fehler)
-            {
-                status = "Updateprüfung der DEV Suite: " + _suiteRelease.Fehler;
-                fehler = true;
-            }
             _suiteUpdateSichtbar = suiteNeu;
             On(nameof(SuiteUpdateSichtbar));
-            SetzeStatus(status, arbeit, fehler);
+            var fehlgeschlagen = _alle.Where(k => !string.IsNullOrEmpty(k.Release?.Fehler)).ToList();
+            var suiteFehler = _suiteRelease?.Fehler;
+            if (fehlgeschlagen.Any(k => k.Release.Fehler.Contains("zu viele", StringComparison.Ordinal)))
+                SetzeStatus("GitHub hat zu viele Anfragen erhalten. Bitte später erneut prüfen.", false, true);
+            else if (fehlgeschlagen.Count > 0)
+                SetzeStatus("Updateprüfung fehlgeschlagen für " + string.Join(", ", fehlgeschlagen.Select(k => k.Eintrag.Name)) + ".", false, true);
+            else if (!string.IsNullOrEmpty(suiteFehler))
+                SetzeStatus("Updateprüfung der DEV Suite: " + suiteFehler, false, true);
+            else if (suiteNeu)
+                SetzeStatus("Für die DEV Suite ist Version " + _suiteRelease.Version + " verfügbar.", true);
+            else
+                SetzeStatus("Bereit", false);
+            return fehlgeschlagen.Count == 0 && string.IsNullOrEmpty(suiteFehler);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (_leben.IsCancellationRequested)
         {
+            return false;
         }
         catch (Exception ex)
         {
             if (IsLoaded)
                 SetzeStatus("Die Update-Prüfung ist fehlgeschlagen: " + ex.Message, false, true);
+            return false;
         }
         finally
         {
@@ -391,6 +392,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private async Task InstallierenAsync(LabKarte karte)
     {
+        if (_suiteAktualisiert)
+            return;
         var tor = _tore[karte.Eintrag.Id];
         if (!await tor.WaitAsync(0))
             return;
@@ -847,54 +850,79 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     public async Task SuiteAktualisierenAsync()
     {
-        if (_suiteRelease == null || string.IsNullOrEmpty(_suiteRelease.SetupUrl))
+        var release = _suiteRelease;
+        if (_suiteAktualisiert || _prueft || _alle.Any(k => k.Beschaeftigt) || release == null || string.IsNullOrEmpty(release.SetupUrl))
             return;
-        if (!Dialoge.Frage(this, "DEV Suite aktualisieren", "Die DEV Suite wird geschlossen und aktualisiert.\n\nDie Lernstände der Lernprogramme bleiben erhalten.", "Aktualisieren", "Abbrechen"))
-            return;
-        var eintrag = Produkt.Suite;
-        var befund = InstallationLesen(eintrag);
-        var ziel = DownloadPfade.Datei(Path.GetTempPath(), "labsuite", eintrag.SetupName);
-        SetzeStatus("Die DEV Suite wird heruntergeladen …", true);
-        string sidecar = null;
-        if (!string.IsNullOrEmpty(_suiteRelease.ShaUrl))
-            sidecar = await _github.Text(_suiteRelease.ShaUrl, _leben.Token);
-        var erwartet = HashPruefung.Erwarten(_suiteRelease.Digest, sidecar);
-        if (!erwartet.Vorhanden)
-        {
-            SetzeStatus(erwartet.Konflikt ? "Die Prüfsummen der DEV Suite widersprechen sich." : "Für die DEV Suite fehlt die Prüfsumme.", false, true);
-            return;
-        }
-        await DateiDownload.Laden(_http, _suiteRelease.SetupUrl, ziel, null, _leben.Token);
-        if (!HashPruefung.Gleich(HashPruefung.Sha256Datei(ziel), erwartet.Hex))
-        {
-            DownloadPfade.Entfernen(Path.GetTempPath(), ziel);
-            SetzeStatus("Die Prüfsumme der DEV Suite stimmt nicht. Der Download wurde verworfen.", false, true);
-            return;
-        }
-        var argumente = InstallBefehl.Argumente(befund.RegistryDa, Installation.Zielordner(_einstellungen.InstallationsOrt, eintrag.StandardOrdner));
-        var exe = befund.ExePfad;
-        if (string.IsNullOrWhiteSpace(exe))
-            exe = Path.Combine(Installation.Zielordner(_einstellungen.InstallationsOrt, eintrag.StandardOrdner), eintrag.ExeName);
-        if (!SuiteUpdateStart.PfadeTragbar(ziel, exe, argumente))
-        {
-            SetzeStatus("Der Update-Pfad ist ungültig.", false, true);
-            return;
-        }
+
+        _suiteAktualisiert = true;
+        On(nameof(AlleAktualisierenAktiv));
+        PruefenKnopf.IsEnabled = false;
+        string temp = null;
+        string ziel = null;
+        var gestartet = false;
         try
         {
-            var skript = SuiteUpdateStart.SchreibeSkript(Path.Combine(Path.GetTempPath(), "LabSuite"));
+            if (!Dialoge.Frage(this, "DEV Suite aktualisieren", "Die DEV Suite wird geschlossen und aktualisiert.\n\nDie Lernstände der Lernprogramme bleiben erhalten.", "Aktualisieren", "Abbrechen"))
+                return;
+            var eintrag = Produkt.Suite;
+            var befund = InstallationLesen(eintrag);
+            SetzeStatus("Die DEV Suite wird heruntergeladen …", true);
+            string sidecar = null;
+            if (!string.IsNullOrEmpty(release.ShaUrl))
+                sidecar = await _github.Text(release.ShaUrl, _leben.Token);
+            var erwartet = HashPruefung.Erwarten(release.Digest, sidecar);
+            if (!erwartet.Vorhanden)
+            {
+                SetzeStatus(erwartet.Konflikt ? "Die Prüfsummen der DEV Suite widersprechen sich." : "Für die DEV Suite fehlt die Prüfsumme.", false, true);
+                return;
+            }
+            temp = Path.GetTempPath();
+            ziel = DownloadPfade.Datei(temp, "labsuite", eintrag.SetupName);
+            await DateiDownload.Laden(_http, release.SetupUrl, ziel, null, _leben.Token);
+            if (!HashPruefung.Gleich(HashPruefung.Sha256Datei(ziel), erwartet.Hex))
+            {
+                SetzeStatus("Die Prüfsumme der DEV Suite stimmt nicht. Der Download wurde verworfen.", false, true);
+                return;
+            }
+            var ordner = Installation.Zielordner(_einstellungen.InstallationsOrt, eintrag.StandardOrdner);
+            var argumente = InstallBefehl.Argumente(befund.RegistryDa, ordner);
+            var exe = string.IsNullOrWhiteSpace(befund.ExePfad) ? Path.Combine(ordner, eintrag.ExeName) : befund.ExePfad;
+            if (!SuiteUpdateStart.PfadeTragbar(ziel, exe, argumente))
+            {
+                SetzeStatus("Der Update-Pfad ist ungültig.", false, true);
+                return;
+            }
+            var skript = SuiteUpdateStart.SchreibeSkript(Path.Combine(temp, "LabSuite"));
             var start = SuiteUpdateStart.Prozess(skript, Environment.ProcessId, ziel, argumente, exe);
-            if (Process.Start(start) == null)
+            using var prozess = Process.Start(start);
+            if (prozess == null)
             {
                 SetzeStatus("Das Update konnte nicht gestartet werden.", false, true);
                 return;
             }
+            gestartet = true;
+            Application.Current.Shutdown();
         }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
+        catch (OperationCanceledException) when (_leben.IsCancellationRequested)
         {
-            SetzeStatus("Das Update konnte nicht gestartet werden.", false, true);
-            return;
         }
-        Application.Current.Shutdown();
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException or Win32Exception)
+        {
+            if (!_leben.IsCancellationRequested)
+                SetzeStatus("Die DEV Suite konnte nicht aktualisiert werden: " + ex.Message, false, true);
+        }
+        finally
+        {
+            if (!gestartet)
+            {
+                DownloadPfade.Entfernen(temp, ziel);
+                _suiteAktualisiert = false;
+                if (IsLoaded && !_leben.IsCancellationRequested)
+                {
+                    PruefenKnopf.IsEnabled = true;
+                    On(nameof(AlleAktualisierenAktiv));
+                }
+            }
+        }
     }
 }

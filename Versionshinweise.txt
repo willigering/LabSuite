@@ -1,3 +1,8 @@
+DEV Suite 0.2.4
+
+- Fehlgeschlagene Updateprüfungen bleiben sichtbar, auch wenn keine verfügbaren Modulupdates ermittelt werden konnten.
+- Die Suite meldet Fehler beim eigenen Update, räumt unbrauchbare Downloads auf und lässt einen neuen Versuch zu.
+
 DEV Suite 0.2.3
 Die Scrollleisten sind schmal, dunkel und abgerundet, im Violett der Suite. Der Griff hellt sich beim Überfahren auf. Mausrad, Tastatur und Ziehen bleiben nutzbar. Die Schiene bleibt stehen, damit Inhalte beim Ein- und Ausblenden nicht springen.
 DEV Suite 0.2.2
