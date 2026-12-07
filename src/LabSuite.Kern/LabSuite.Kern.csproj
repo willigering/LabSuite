@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>LabSuite</RootNamespace>
     <AssemblyName>LabSuite.Kern</AssemblyName>
-    <Version>0.2.4</Version>
+    <Version>0.2.5</Version>
     <Authors>Willi Gering</Authors>
     <Company>Gering Digital</Company>
     <Copyright>Copyright (c) 2026 Willi Gering, Gering Digital</Copyright>

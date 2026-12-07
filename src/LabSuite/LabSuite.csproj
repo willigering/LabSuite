@@ -10,7 +10,7 @@
     <AssemblyName>LabSuite</AssemblyName>
     <ApplicationIcon>Ressourcen\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.2.4</Version>
+    <Version>0.2.5</Version>
     <Product>DEV Suite</Product>
     <Title>DEV Suite</Title>
     <Authors>Willi Gering</Authors>
