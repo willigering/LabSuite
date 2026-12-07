@@ -38,7 +38,10 @@ function Bilder-Ausgeben {
   }
 }
 function Installiere($exe, $argumente) {
-  $p = Start-Process $exe -ArgumentList $argumente -PassThru -Wait
+  # Kein -Wait: das würde auch auf die Suite warten, die der stille Installer selbst startet.
+  $p = Start-Process $exe -ArgumentList $argumente -PassThru
+  $null = $p.Handle
+  Pruefe ($p.WaitForExit(600000)) "$(Split-Path $exe -Leaf) kommt zum Ende"
   Pruefe ($p.ExitCode -eq 0) "$(Split-Path $exe -Leaf) $argumente beendet mit 0"
 }
 function Starte($exe) {
@@ -46,6 +49,10 @@ function Starte($exe) {
   for ($i = 0; $i -lt 60; $i++) { Start-Sleep 1; $p.Refresh(); if ($p.HasExited -or $p.MainWindowHandle -ne 0) { break } }
   Pruefe (-not $p.HasExited -and $p.MainWindowHandle -ne 0) 'DEV Suite zeigt ein Fenster'
   return $p
+}
+function SelbstGestartet {
+  Pruefe (Warte 60 { $s = Get-Process LabSuite -ErrorAction SilentlyContinue; $s -and ($s | Select-Object -First 1).MainWindowHandle -ne 0 }) 'stille Installation startet die Suite wieder'
+  return (Get-Process LabSuite | Select-Object -First 1)
 }
 function Beende($p) {
   [void]$p.CloseMainWindow()
@@ -67,6 +74,7 @@ function Dateiversion($exe) { if (Test-Path $exe) { ((Get-Item $exe).VersionInfo
 
 # 1. Vorherige DEV Suite und eine ältere SQLLab-Version an einem eigenen Ort
 Installiere $AltesSetup "/S /D=$suite"
+Beende (SelbstGestartet)
 Installiere $AltesSqlLab "/S /D=$sqlAlt"
 $sqlExe = Join-Path $sqlAlt 'SQLLab.exe'
 $altVersion = Dateiversion $sqlExe
@@ -84,7 +92,7 @@ Write-Host "Suite: $(Dateiversion $exe)"
 Pruefe ((Get-Content $einstellungen -Raw | ConvertFrom-Json).installationsOrt -eq $apps) 'Einstellungen bleiben beim Update erhalten'
 
 # 3. Updateerkennung und "Alle aktualisieren"
-$p = Starte $exe
+$p = SelbstGestartet
 Pruefe (Warte 60 { $k = Knoepfe $p 'Alle aktualisieren'; $k.Count -eq 1 -and $k[0].Current.IsEnabled }) 'Update erkannt: "Alle aktualisieren" ist aktiv'
 Foto 'update-erkannt'
 Druecke (Knoepfe $p 'Alle aktualisieren')[0]
