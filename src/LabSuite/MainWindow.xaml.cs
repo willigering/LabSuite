@@ -42,6 +42,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public MainWindow()
     {
         InitializeComponent();
+        // Kleine oder skalierte Bildschirme: Das Fenster darf nie größer als der Arbeitsbereich starten.
+        var flaeche = SystemParameters.WorkArea;
+        MinWidth = Math.Min(MinWidth, flaeche.Width);
+        MinHeight = Math.Min(MinHeight, flaeche.Height);
+        Width = Math.Min(Width, flaeche.Width);
+        Height = Math.Min(Height, flaeche.Height);
         Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Ressourcen/logo.png", UriKind.Absolute));
         _http = GithubReleases.Erzeugen();
         _github = new GithubReleases(_http);

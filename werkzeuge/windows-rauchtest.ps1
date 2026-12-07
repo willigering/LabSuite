@@ -109,14 +109,17 @@ Druecke $installieren[0]
 Pruefe (Warte 900 { @(Get-ChildItem $apps -Recurse -Depth 1 -Filter *Lab.exe -ErrorAction SilentlyContinue).Count -ge 1 }) 'neue App liegt im gewählten Installationsort'
 $neu = @(Get-ChildItem $apps -Recurse -Depth 1 -Filter *Lab.exe)[0]
 Write-Host "Neu installiert: $($neu.FullName) $(Dateiversion $neu.FullName)"
-$beide = Warte 120 { @(Knoepfe $p 'Öffnen').Count -ge 2 }
-if (-not $beide) {
-  # Zur Fehlersuche: alles, was die Suite gerade anzeigt.
-  $fenster = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
-  $fenster.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
-    ForEach-Object { if ($_.Current.Name) { Write-Host "UI: $($_.Current.ControlType.ProgrammaticName) | $($_.Current.Name)" } }
+# Karten unterhalb des sichtbaren Bereichs meldet UIAutomation nicht, daher zählt die Statuszeile.
+$beide = Warte 120 {
+  $f = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+  @($f.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like '2 von 5 Anwendungen installiert*' }).Count -ge 1
 }
-Pruefe $beide 'beide Apps lassen sich öffnen'
+Pruefe $beide 'die Suite zeigt beide Apps als installiert'
+foreach ($datei in @($sqlExe, $neu.FullName)) {
+  $app = Start-Process $datei -PassThru
+  Pruefe (Warte 90 { $app.Refresh(); $app.MainWindowHandle -ne 0 }) "$(Split-Path $datei -Leaf) startet"
+  Stop-Process -Id $app.Id -Force
+}
 Foto 'installiert'
 Beende $p
 $log = Join-Path $env:APPDATA 'LabSuite\fehler.log'
