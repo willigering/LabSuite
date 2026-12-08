@@ -4,8 +4,9 @@ param(
   [Parameter(Mandatory)] [string]$Setup,
   [Parameter(Mandatory)] [string]$Zip,
   [Parameter(Mandatory)] [string]$AltesSetup,
-  [Parameter(Mandatory)] [string]$AltesSqlLab,
-  [string]$Bilder = 'rauchtest'
+  [string]$AltesSqlLab,
+  [string]$Bilder = 'rauchtest',
+  [switch]$VeroeffentlichtesSuiteUpdate
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
@@ -72,6 +73,34 @@ function Warte($sekunden, [scriptblock]$bis) {
 function Druecke($knopf) { $knopf.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
 function Dateiversion($exe) { if (Test-Path $exe) { ((Get-Item $exe).VersionInfo.ProductVersion -split '\+')[0] } else { '' } }
 
+function UiElement($p, $name) {
+  $fenster = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+  $nameFilter = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
+  return $fenster.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $nameFilter)
+}
+
+if ($VeroeffentlichtesSuiteUpdate) {
+  Installiere $AltesSetup "/S /D=$suite"
+  $p = SelbstGestartet
+  $exe = Join-Path $suite 'LabSuite.exe'
+  $soll = Dateiversion $Setup
+  Pruefe (Warte 90 { $k = Knoepfe $p 'Suite aktualisieren'; $k.Count -eq 1 -and $k[0].Current.IsEnabled }) 'Vorversion bietet das veröffentlichte Suite-Update an'
+  Druecke (Knoepfe $p 'Suite aktualisieren')[0]
+  $titel = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'DEV Suite aktualisieren')
+  $prozess = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $p.Id)
+  $dialogFilter = New-Object System.Windows.Automation.AndCondition($titel, $prozess)
+  $desktop = [System.Windows.Automation.AutomationElement]::RootElement
+  Pruefe (Warte 30 { $null -ne $desktop.FindFirst([System.Windows.Automation.TreeScope]::Children, $dialogFilter) }) 'Bestätigung für das Suite-Update erscheint'
+  $dialog = $desktop.FindFirst([System.Windows.Automation.TreeScope]::Children, $dialogFilter)
+  $okFilter = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Aktualisieren')
+  Druecke ($dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $okFilter))
+  Pruefe (Warte 300 { (Dateiversion $exe) -eq $soll }) 'Auto-Updater installiert das veröffentlichte Paket'
+  $p = SelbstGestartet
+  Pruefe (Warte 60 { $k = Knoepfe $p 'Suite aktualisieren'; $k.Count -eq 1 -and -not $k[0].Current.IsEnabled }) 'Suite-Update ist nach dem Neustart inaktiv'
+  Beende $p
+  return
+}
+
 # 1. Vorherige DEV Suite und eine ältere SQLLab-Version an einem eigenen Ort
 Installiere $AltesSetup "/S /D=$suite"
 Beende (SelbstGestartet)
@@ -94,6 +123,16 @@ Pruefe ((Get-Content $einstellungen -Raw | ConvertFrom-Json).installationsOrt -e
 # 3. Updateerkennung und "Alle aktualisieren"
 $p = SelbstGestartet
 Pruefe (Warte 60 { $k = Knoepfe $p 'Alle aktualisieren'; $k.Count -eq 1 -and $k[0].Current.IsEnabled }) 'Update erkannt: "Alle aktualisieren" ist aktiv'
+$auswahlName = 'Art des Lernstand-Ordners'
+Pruefe (-not (UiElement $p $auswahlName)) 'Anwendungsübersicht zeigt keine Lernstand-Verwaltung'
+(UiElement $p 'Lernstand').GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+Pruefe (Warte 10 { $null -ne (UiElement $p $auswahlName) }) 'Lernstand öffnet den globalen Speicherort'
+$auswahl = UiElement $p $auswahlName
+$auswahl.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+Pruefe ($auswahl.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState -eq 'Expanded') 'Lernstand-Auswahl lässt sich öffnen'
+Foto 'lernstand'
+$auswahl.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+(UiElement $p 'Alle Apps').GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
 Foto 'update-erkannt'
 Druecke (Knoepfe $p 'Alle aktualisieren')[0]
 Pruefe (Warte 600 { (Dateiversion $sqlExe) -ne $altVersion -and (Dateiversion $sqlExe) -ne '' }) 'SQLLab wurde an seinem bisherigen Ort aktualisiert'
