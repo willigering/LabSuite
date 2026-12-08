@@ -374,7 +374,7 @@
     <Border Grid.Row="2" Background="#101018" BorderBrush="#282833" BorderThickness="0,1,0,0">
       <DockPanel Margin="20,0">
         <TextBlock DockPanel.Dock="Right" Text="{Binding FussZeile}" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#A6A6B6" FontSize="12.5"/>
-        <DockPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <DockPanel VerticalAlignment="Center">
           <Ellipse Width="8" Height="8" Fill="{Binding StatusPunkt}" Margin="0,0,8,0"/>
           <TextBlock Text="{Binding StatusZeile}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusZeile}" Foreground="#A6A6B6" FontSize="12.5" VerticalAlignment="Center"/>
         </DockPanel>
