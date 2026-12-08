@@ -29,8 +29,6 @@
           <Image Source="pack://application:,,,/Ressourcen/logo.png" Height="36" Stretch="Uniform"
                  RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center"
                  AutomationProperties.Name="Logo Gering Digital"/>
-          <TextBlock Text="GERING DIGITAL" FontSize="18" FontWeight="SemiBold" Foreground="#E4C36A"
-                     VerticalAlignment="Center" Margin="14,0,0,0"/>
           <Border Width="1" Height="22" Background="#383444" Margin="14,0" VerticalAlignment="Center"/>
           <TextBlock Text="DEV SUITE" FontSize="18" FontWeight="SemiBold" Foreground="#C084FC" VerticalAlignment="Center"/>
         </StackPanel>
@@ -135,6 +133,34 @@
         <StackPanel Margin="28,24,14,20">
           <TextBlock Text="{Binding Ueberschrift}" FontSize="28" FontWeight="SemiBold" Foreground="#F4F4F6"/>
           <TextBlock Text="{Binding Untertitel}" Foreground="#A6A6B6" FontSize="13" Margin="0,6,0,18"/>
+
+          <Border Margin="0,0,0,18" Padding="16" Background="#13131D" BorderBrush="#383444" BorderThickness="1" CornerRadius="8"
+                  Visibility="{Binding LernstandSichtbar, Converter={StaticResource JaNein}}">
+            <StackPanel>
+              <TextBlock Text="Lernstand &amp; Synchronisation" FontSize="17" FontWeight="SemiBold" Foreground="#F4F4F6"/>
+              <TextBlock Text="Ein Ordner für alle DEV-Suite-Module. Jedes Modul speichert dort in seinem eigenen Unterordner."
+                         TextWrapping="Wrap" Foreground="#A6A6B6" Margin="0,5,0,10"/>
+              <WrapPanel Margin="0,0,0,8">
+                <ComboBox x:Name="LernstandArt" Width="180" SelectedIndex="0" SelectionChanged="LernstandArt_Geaendert"
+                          AutomationProperties.Name="Art des Lernstand-Ordners">
+                  <ComboBoxItem Tag="Lokal" Content="Lokaler Ordner"/>
+                  <ComboBoxItem Tag="OneDrive" Content="OneDrive"/>
+                  <ComboBoxItem Tag="Cloud" Content="Anderer Cloud-Ordner"/>
+                  <ComboBoxItem Tag="Netzwerk" Content="Netzlaufwerk / NAS"/>
+                </ComboBox>
+              </WrapPanel>
+              <TextBox x:Name="LernstandPfad" Height="36" Padding="10,0" VerticalContentAlignment="Center"
+                       AutomationProperties.Name="Globaler Lernstand-Ordner"/>
+              <WrapPanel Margin="0,8,0,0">
+                <Button Content="Ordner wählen" Style="{StaticResource LeiseKnopf}" Margin="0,0,8,6" Click="LernstandWaehlen_Click"/>
+                <Button Content="Übernehmen" Style="{StaticResource PrimaerKnopf}" Margin="0,0,8,6" Click="LernstandSpeichern_Click"/>
+                <Button Content="Standard" Style="{StaticResource LeiseKnopf}" Margin="0,0,8,6" Click="LernstandStandard_Click"/>
+                <Button Content="Ordner öffnen" Style="{StaticResource LeiseKnopf}" Margin="0,0,8,6" Click="LernstandOeffnen_Click"/>
+              </WrapPanel>
+              <TextBlock x:Name="LernstandHinweis" TextWrapping="Wrap" Foreground="#A6A6B6" Margin="0,3,0,3"/>
+              <TextBlock x:Name="LernstandStatus" TextWrapping="Wrap" Foreground="#E9D5FF" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </Border>
 
           <Grid Margin="0,0,0,18" Visibility="{Binding AppsSichtbar, Converter={StaticResource JaNein}}">
             <Grid.ColumnDefinitions>

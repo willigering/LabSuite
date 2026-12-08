@@ -27,3 +27,21 @@ Ein portabler Ordner wird nur über die manuelle Dateiauswahl gespeichert. Die D
 dotnet test "D:\APP DEV GROK\LabSuite\LabSuite.sln" -c Release
 powershell -File "D:\APP DEV GROK\LabSuite\installer\release-bauen.ps1"
 ```
+
+
+## Lernstand & Synchronisation
+
+Die DEV Suite speichert den gewählten Basisordner pro Windows-Profil unter
+`%LocalAppData%\GeringDigital\LabSuite\lernstand.json`. Unter **Lernstand & Synchronisation**
+kannst du ihn im Dashboard oder in den Einstellungen ändern. OneDrive wird vorgeschlagen,
+wenn es erkannt wird. Für mehrere Rechner wähle den jeweiligen lokalen Sync-Ordner auf jedem Rechner.
+
+Module lesen die Einstellung beim Start. Jedes Modul verwendet seinen eigenen Unterordner.
+Beim Wechsel wird vorhandener Fortschritt in ein leeres Ziel kopiert. Existiert dort bereits
+eine Datei, lädt das Modul diese und lässt die bisherige Datei an ihrem Ort. Starte laufende
+Module nach einer Änderung neu.
+
+Für neue Module dient `GlobalerLernstand.cs` als gemeinsame Implementierung. Beim Start
+`Ermitteln` mit einer stabilen Modulkennung, dem bisherigen Dateipfad und dem lokalen
+Fallback aufrufen. Lese und schreibe während der Sitzung über den zurückgegebenen Dateipfad.
+`Hinweis` informiert über einen Fallback oder einen bereits vorhandenen Stand am Ziel.

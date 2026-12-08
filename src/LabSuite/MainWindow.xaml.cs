@@ -42,6 +42,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public MainWindow()
     {
         InitializeComponent();
+        LernstandAnzeigen();
         // Kleine oder skalierte Bildschirme: Das Fenster darf nie größer als der Arbeitsbereich starten.
         var flaeche = SystemParameters.WorkArea;
         MinWidth = Math.Min(MinWidth, flaeche.Width);
@@ -108,6 +109,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Ansicht.Einstellungen => "Einstellungen",
         _ => "Anwendungen"
     };
+    public bool LernstandSichtbar => _ansicht is Ansicht.Alle or Ansicht.Einstellungen;
     public bool AppsSichtbar => _ansicht is Ansicht.Alle or Ansicht.Installiert or Ansicht.Updates;
     public bool DownloadsSichtbar => _ansicht == Ansicht.Downloads;
     public bool EinstellungenSichtbar => _ansicht == Ansicht.Einstellungen;
@@ -813,6 +815,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         On(nameof(Ueberschrift));
         On(nameof(AppsSichtbar));
+        On(nameof(LernstandSichtbar));
         On(nameof(DownloadsSichtbar));
         On(nameof(EinstellungenSichtbar));
     }
