@@ -1,3 +1,8 @@
+DEV Suite 0.2.7
+- Originales, transparentes GD-Signet.
+- Lernstand-Verwaltung und Suite-Update in der Seitenleiste.
+- Dunkles Auswahlmenü und kompakteres Layout.
+
 DEV Suite 0.2.6
 
 - Globaler Lernstand-Ordner für alle Module im Dashboard. OneDrive wird vorgeschlagen, wenn es verfügbar ist.

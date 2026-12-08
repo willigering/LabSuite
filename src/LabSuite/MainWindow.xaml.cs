@@ -13,7 +13,7 @@ namespace LabSuite;
 
 public partial class MainWindow : Window, INotifyPropertyChanged
 {
-    private enum Ansicht { Alle, Installiert, Updates, Downloads, Einstellungen }
+    private enum Ansicht { Alle, Installiert, Updates, Downloads, Einstellungen, Lernstand }
 
     private static readonly Brush PunktBereit = Frost(Color.FromRgb(0x3F, 0xCB, 0x6E));
     private static readonly Brush PunktArbeit = Frost(Color.FromRgb(0xC0, 0x84, 0xFC));
@@ -33,7 +33,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private string _leerText = "";
     private string _statusZeile = "Bereit";
     private Brush _statusPunkt = PunktBereit;
-    private bool _suiteUpdateSichtbar;
+    private bool _suiteUpdateVerfuegbar;
     private bool _suiteAktualisiert;
     private bool _platzhalterSichtbar = true;
     private ReleaseInfo _suiteRelease;
@@ -79,7 +79,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public bool LeerSichtbar => _leerSichtbar;
     public string LeerText => _leerText;
     public bool PlatzhalterSichtbar => _platzhalterSichtbar;
-    public bool SuiteUpdateSichtbar => _suiteUpdateSichtbar;
+    public string SuiteVersion => "v" + Produkt.Version;
+    public bool SuiteUpdateAktiv => _suiteUpdateVerfuegbar && !_prueft && !_suiteAktualisiert;
     public bool Kompakt => _kompakt;
     public GridLength SeitenBreite => _kompakt ? new GridLength(72) : new GridLength(224);
     public string StatusZeile => _statusZeile;
@@ -100,16 +101,17 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return AnzahlAlle + " Anwendungen · " + AnzahlInstalliert + " installiert · " + update;
         }
     }
-    public string FussZeile => AnzahlInstalliert + " von " + AnzahlAlle + " Anwendungen installiert  ·  DEV Suite " + Produkt.Version;
+    public string FussZeile => AnzahlInstalliert + " von " + AnzahlAlle + " Anwendungen installiert";
     public string Ueberschrift => _ansicht switch
     {
         Ansicht.Installiert => "Installiert",
         Ansicht.Updates => "Updates",
         Ansicht.Downloads => "Downloads",
+        Ansicht.Lernstand => "Lernstand & Synchronisation",
         Ansicht.Einstellungen => "Einstellungen",
         _ => "Anwendungen"
     };
-    public bool LernstandSichtbar => _ansicht is Ansicht.Alle or Ansicht.Einstellungen;
+    public bool LernstandSichtbar => _ansicht == Ansicht.Lernstand;
     public bool AppsSichtbar => _ansicht is Ansicht.Alle or Ansicht.Installiert or Ansicht.Updates;
     public bool DownloadsSichtbar => _ansicht == Ansicht.Downloads;
     public bool EinstellungenSichtbar => _ansicht == Ansicht.Einstellungen;
@@ -150,6 +152,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             _ansicht = Ansicht.Updates;
         else if (sender == NavDownloads)
             _ansicht = Ansicht.Downloads;
+        else if (sender == NavLernstand)
+            _ansicht = Ansicht.Lernstand;
         else if (sender == NavEinstellungen)
             _ansicht = Ansicht.Einstellungen;
         else
@@ -182,7 +186,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var offen = _alle.Where(k => k.Zustand == LabZustand.UpdateVerfuegbar).ToList();
         if (offen.Count == 0)
         {
-            if (vollstaendig && !SuiteUpdateSichtbar)
+            if (vollstaendig && !_suiteUpdateVerfuegbar)
                 SetzeStatus("Kein Update vorhanden.", false);
             return;
         }
@@ -316,6 +320,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (_prueft || _suiteAktualisiert)
             return false;
         _prueft = true;
+        On(nameof(SuiteUpdateAktiv));
         PruefenKnopf.IsEnabled = false;
         On(nameof(AlleAktualisierenAktiv));
         SetzeStatus("Updates werden geprüft …", true);
@@ -327,9 +332,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (_leben.IsCancellationRequested)
                 return false;
 
-            var suiteNeu = _suiteRelease != null && _suiteRelease.Veroeffentlicht && Versionen.IstNeuer(_suiteRelease.Version, Produkt.Version);
-            _suiteUpdateSichtbar = suiteNeu;
-            On(nameof(SuiteUpdateSichtbar));
+            var suiteNeu = _suiteRelease != null && _suiteRelease.Veroeffentlicht && !string.IsNullOrEmpty(_suiteRelease.SetupUrl)
+                && Versionen.IstNeuer(_suiteRelease.Version, Produkt.Version);
+            _suiteUpdateVerfuegbar = suiteNeu;
+            On(nameof(SuiteUpdateAktiv));
             var fehlgeschlagen = _alle.Where(k => !string.IsNullOrEmpty(k.Release?.Fehler)).ToList();
             var suiteFehler = _suiteRelease?.Fehler;
             if (fehlgeschlagen.Any(k => k.Release.Fehler.Contains("zu viele", StringComparison.Ordinal)))
@@ -357,6 +363,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         finally
         {
             _prueft = false;
+            On(nameof(SuiteUpdateAktiv));
             if (IsLoaded)
             {
                 PruefenKnopf.IsEnabled = true;
@@ -860,10 +867,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public async Task SuiteAktualisierenAsync()
     {
         var release = _suiteRelease;
-        if (_suiteAktualisiert || _prueft || _alle.Any(k => k.Beschaeftigt) || release == null || string.IsNullOrEmpty(release.SetupUrl))
+        if (!SuiteUpdateAktiv || _alle.Any(k => k.Beschaeftigt) || release == null || string.IsNullOrEmpty(release.SetupUrl))
             return;
 
         _suiteAktualisiert = true;
+        On(nameof(SuiteUpdateAktiv));
         On(nameof(AlleAktualisierenAktiv));
         PruefenKnopf.IsEnabled = false;
         string temp = null;
@@ -926,6 +934,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             {
                 DownloadPfade.Entfernen(temp, ziel);
                 _suiteAktualisiert = false;
+                On(nameof(SuiteUpdateAktiv));
                 if (IsLoaded && !_leben.IsCancellationRequested)
                 {
                     PruefenKnopf.IsEnabled = true;

@@ -5,7 +5,7 @@
         xmlns:lokal="clr-namespace:LabSuite"
         Title="DEV Suite"
         Width="1280" Height="800"
-        MinWidth="960" MinHeight="640"
+        MinWidth="760" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         ResizeMode="CanResize"
@@ -50,9 +50,22 @@
       </Grid.ColumnDefinitions>
 
       <Border Grid.Column="0" Background="#101018" BorderBrush="#282833" BorderThickness="0,0,1,0">
-        <DockPanel Margin="12,18,12,12">
+        <DockPanel Margin="12,14,12,12">
           <TextBlock DockPanel.Dock="Top" Text="ÜBERSICHT" FontSize="11" Foreground="#C6C6D4" Margin="12,0,12,12"
                      Visibility="{Binding Kompakt, Converter={StaticResource Invert}}"/>
+          <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <TextBlock Text="{Binding SuiteVersion}" HorizontalAlignment="Center" Margin="0,0,0,6"
+                       Foreground="#A6A6B6" FontSize="12"/>
+            <Button x:Name="SuiteUpdateKnopf" Style="{StaticResource PrimaerKnopf}" MinWidth="0" Padding="0"
+                    Click="SuiteAktualisieren_Click" IsEnabled="{Binding SuiteUpdateAktiv}"
+                    AutomationProperties.Name="Suite aktualisieren" ToolTip="Suite aktualisieren">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"/>
+                <TextBlock Text="Suite aktualisieren" Margin="8,0,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding Kompakt, Converter={StaticResource Invert}}"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
           <RadioButton x:Name="NavEinstellungen" DockPanel.Dock="Bottom" Style="{StaticResource NavKnopf}" GroupName="Nav"
                        Checked="Nav_Checked" AutomationProperties.Name="Einstellungen" ToolTip="Einstellungen">
             <Grid>
@@ -124,6 +137,18 @@
                            Visibility="{Binding Kompakt, Converter={StaticResource Invert}}"/>
               </Grid>
             </RadioButton>
+            <RadioButton x:Name="NavLernstand" Style="{StaticResource NavKnopf}" GroupName="Nav"
+                         Checked="Nav_Checked" AutomationProperties.Name="Lernstand" ToolTip="Lernstand">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="22"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="&#xE753;" FontFamily="Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="Lernstand" Margin="10,0,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding Kompakt, Converter={StaticResource Invert}}"/>
+              </Grid>
+            </RadioButton>
           </StackPanel>
         </DockPanel>
       </Border>
@@ -132,16 +157,16 @@
       <ScrollViewer Grid.Column="1" Margin="0,0,6,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0">
         <StackPanel Margin="28,24,14,20">
           <TextBlock Text="{Binding Ueberschrift}" FontSize="28" FontWeight="SemiBold" Foreground="#F4F4F6"/>
-          <TextBlock Text="{Binding Untertitel}" Foreground="#A6A6B6" FontSize="13" Margin="0,6,0,18"/>
+          <TextBlock Text="{Binding Untertitel}" Foreground="#A6A6B6" FontSize="13" Margin="0,6,0,14"
+                     Visibility="{Binding AppsSichtbar, Converter={StaticResource JaNein}}"/>
 
-          <Border Margin="0,0,0,18" Padding="16" Background="#13131D" BorderBrush="#383444" BorderThickness="1" CornerRadius="8"
+          <Border Margin="0,14,0,0" Padding="14" MaxWidth="720" HorizontalAlignment="Left" Background="#13131D" BorderBrush="#383444" BorderThickness="1" CornerRadius="4"
                   Visibility="{Binding LernstandSichtbar, Converter={StaticResource JaNein}}">
             <StackPanel>
-              <TextBlock Text="Lernstand &amp; Synchronisation" FontSize="17" FontWeight="SemiBold" Foreground="#F4F4F6"/>
               <TextBlock Text="Ein Ordner für alle DEV-Suite-Module. Jedes Modul speichert dort in seinem eigenen Unterordner."
                          TextWrapping="Wrap" Foreground="#A6A6B6" Margin="0,5,0,10"/>
               <WrapPanel Margin="0,0,0,8">
-                <ComboBox x:Name="LernstandArt" Width="180" SelectedIndex="0" SelectionChanged="LernstandArt_Geaendert"
+                <ComboBox x:Name="LernstandArt" Width="210" Style="{StaticResource DunkleAuswahl}" SelectedIndex="0" SelectionChanged="LernstandArt_Geaendert"
                           AutomationProperties.Name="Art des Lernstand-Ordners">
                   <ComboBoxItem Tag="Lokal" Content="Lokaler Ordner"/>
                   <ComboBoxItem Tag="OneDrive" Content="OneDrive"/>
@@ -205,8 +230,8 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border Margin="0,0,10,10" Background="{Binding KartenGrund}" BorderBrush="{Binding KartenRand}" BorderThickness="1" CornerRadius="14"
-                          lokal:Ecken.Radius="14" AutomationProperties.Name="{Binding Eintrag.Name}">
+                  <Border Margin="0,0,10,10" Background="{Binding KartenGrund}" BorderBrush="{Binding KartenRand}" BorderThickness="1" CornerRadius="8"
+                          lokal:Ecken.Radius="8" AutomationProperties.Name="{Binding Eintrag.Name}">
                     <Grid>
                       <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -347,16 +372,13 @@
     </Grid>
 
     <Border Grid.Row="2" Background="#101018" BorderBrush="#282833" BorderThickness="0,1,0,0">
-      <Grid Margin="20,0">
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <DockPanel Margin="20,0">
+        <TextBlock DockPanel.Dock="Right" Text="{Binding FussZeile}" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#A6A6B6" FontSize="12.5"/>
+        <DockPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Ellipse Width="8" Height="8" Fill="{Binding StatusPunkt}" Margin="0,0,8,0"/>
-          <TextBlock Text="{Binding StatusZeile}" Foreground="#A6A6B6" FontSize="12.5" VerticalAlignment="Center"/>
-          <Button Content="Suite aktualisieren" Style="{StaticResource LeiseKnopf}" Height="28" Margin="14,0,0,0" FontSize="12"
-                  Click="SuiteAktualisieren_Click" Visibility="{Binding SuiteUpdateSichtbar, Converter={StaticResource JaNein}}"
-                  AutomationProperties.Name="Suite aktualisieren"/>
-        </StackPanel>
-        <TextBlock Text="{Binding FussZeile}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#A6A6B6" FontSize="12.5"/>
-      </Grid>
+          <TextBlock Text="{Binding StatusZeile}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusZeile}" Foreground="#A6A6B6" FontSize="12.5" VerticalAlignment="Center"/>
+        </DockPanel>
+      </DockPanel>
     </Border>
   </Grid>
 </Window>
