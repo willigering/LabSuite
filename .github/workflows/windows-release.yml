@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - src/LabSuite/LabSuite.csproj
+      - .github/workflows/windows-release.yml
 
 permissions:
   contents: write
@@ -48,12 +49,19 @@ jobs:
         run: |
           $env:Path = "C:\Program Files (x86)\NSIS;" + $env:Path
           ./installer/release-bauen.ps1
+      - name: Veröffentlichtes Paket für den erneuten Test holen
+        if: steps.version.outputs.exists == 'true'
+        shell: bash
+        run: gh release download "$RELEASE_TAG" --pattern LabSuite-Setup.exe --pattern LabSuite-Windows.zip --dir release
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
       - name: Vorversion für den Auto-Update-Test holen
-        if: steps.version.outputs.exists != 'true'
         shell: bash
         run: |
-          previous="$(gh release view --json tagName --jq .tagName)"
+          previous="$(gh release list --exclude-drafts --exclude-pre-releases --limit 10 --json tagName --jq '.[].tagName' | awk -v tag="$RELEASE_TAG" '$0 != tag { print; exit }')"
           gh release download "$previous" --pattern LabSuite-Setup.exe --dir vorher
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
       - name: Veröffentlichen
         if: steps.version.outputs.exists != 'true'
         shell: bash
@@ -67,7 +75,6 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
       - name: Veröffentlichtes Update aus der Vorversion testen
-        if: steps.version.outputs.exists != 'true'
         shell: pwsh
         run: |
           ./werkzeuge/windows-rauchtest.ps1 -Setup (Resolve-Path release/LabSuite-Setup.exe) -Zip (Resolve-Path release/LabSuite-Windows.zip) `

@@ -86,14 +86,19 @@ if ($VeroeffentlichtesSuiteUpdate) {
   $soll = Dateiversion $Setup
   Pruefe (Warte 90 { $k = Knoepfe $p 'Suite aktualisieren'; $k.Count -eq 1 -and $k[0].Current.IsEnabled }) 'Vorversion bietet das veröffentlichte Suite-Update an'
   Druecke (Knoepfe $p 'Suite aktualisieren')[0]
-  $titel = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'DEV Suite aktualisieren')
   $prozess = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $p.Id)
-  $dialogFilter = New-Object System.Windows.Automation.AndCondition($titel, $prozess)
+  $okName = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Aktualisieren')
+  $typ = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+  $okFilter = New-Object System.Windows.Automation.AndCondition($okName, $typ)
   $desktop = [System.Windows.Automation.AutomationElement]::RootElement
-  Pruefe (Warte 30 { $null -ne $desktop.FindFirst([System.Windows.Automation.TreeScope]::Children, $dialogFilter) }) 'Bestätigung für das Suite-Update erscheint'
-  $dialog = $desktop.FindFirst([System.Windows.Automation.TreeScope]::Children, $dialogFilter)
-  $okFilter = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Aktualisieren')
-  Druecke ($dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $okFilter))
+  function UpdateBestaetigung {
+    foreach ($fenster in $desktop.FindAll([System.Windows.Automation.TreeScope]::Children, $prozess)) {
+      $knopf = $fenster.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $okFilter)
+      if ($knopf -and $knopf.Current.IsEnabled -and -not $knopf.Current.IsOffscreen) { return $knopf }
+    }
+  }
+  Pruefe (Warte 30 { $null -ne (UpdateBestaetigung) }) 'Bestätigung für das Suite-Update erscheint'
+  Druecke (UpdateBestaetigung)
   Pruefe (Warte 300 { (Dateiversion $exe) -eq $soll }) 'Auto-Updater installiert das veröffentlichte Paket'
   $p = SelbstGestartet
   Pruefe (Warte 60 { $k = Knoepfe $p 'Suite aktualisieren'; $k.Count -eq 1 -and -not $k[0].Current.IsEnabled }) 'Suite-Update ist nach dem Neustart inaktiv'
