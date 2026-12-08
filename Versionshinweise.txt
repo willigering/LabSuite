@@ -1,3 +1,8 @@
+DEV Suite 0.2.6
+
+- Globaler Lernstand-Ordner für alle Module im Dashboard. OneDrive wird vorgeschlagen, wenn es verfügbar ist.
+- Die Kopfzeile verwendet das silberne Logo-Symbol.
+
 DEV Suite 0.2.5
 
 - SQLLab erscheint mit eigenem Symbol statt dem von JSLab.

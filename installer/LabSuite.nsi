@@ -1,6 +1,6 @@
 ; DEV Suite – Installer (NSIS 3, Modern UI 2, Deutsch)
 ; Technischer Name, Ordner und Registry-Schlüssel bleiben LabSuite, damit Updates die bestehende Installation treffen.
-; Bauen: makensis -DVERSION=0.2.5 -DSRC=<Ordner> -DOUT=<Ziel.exe> installer/LabSuite.nsi
+; Bauen: makensis -DVERSION=0.2.6 -DSRC=<Ordner> -DOUT=<Ziel.exe> installer/LabSuite.nsi
 ; Installation pro Benutzer ohne Adminrechte nach %LOCALAPPDATA%\Programs\LabSuite.
 ; %AppData%\LabSuite und die Lernstände der Labs bleiben erhalten.
 
@@ -10,7 +10,7 @@ SetCompressor /SOLID lzma
 RequestExecutionLevel user
 
 !ifndef VERSION
-  !define VERSION "0.2.5"
+  !define VERSION "0.2.6"
 !endif
 !ifndef SRC
   !define SRC "..\publish"
