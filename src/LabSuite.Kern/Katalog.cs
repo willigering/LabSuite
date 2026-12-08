@@ -164,6 +164,32 @@ public static class Katalog
             {
                 CodeBau.Zeile(CodeBau.Text("ping 192.168.20.10"))
             }
+        },
+        new LabEintrag
+        {
+            Id = "linuxlab",
+            Name = "LinuxLab",
+            Kuerzel = "LX",
+            Beschreibung = "Der interaktive Linux-Trainer",
+            Kurz = "Linux im Terminal",
+            Farbwort = "Linux",
+            Farbe = "#F28C28",
+            Repo = "willigering/LinuxLab",
+            SetupName = "LinuxLab-Setup.exe",
+            ExeName = "LinuxLab.exe",
+            UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\LinuxLab",
+            AppKey = @"Software\Gering Digital\LinuxLab",
+            StandardOrdner = "LinuxLab",
+            Seite = "https://geringdigital.de/linuxlab/",
+            IconDatei = "linuxlab.ico",
+            TitelDatei = "linuxlab-titel.png",
+            TitelIstKachel = false,
+            CodeDatei = "terminal",
+            Code = new[]
+            {
+                CodeBau.Zeile(CodeBau.Schlussel("ls"), CodeBau.Text(" -l ~")),
+                CodeBau.Zeile(CodeBau.Schlussel("grep"), CodeBau.Text(" -c "), CodeBau.Zeichen("\"Linux\""), CodeBau.Text(" notizen.txt"))
+            }
         }
     };
 }

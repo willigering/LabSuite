@@ -1,3 +1,8 @@
+DEV Suite 0.2.8
+
+- Neues Modul LinuxLab: der interaktive Linux-Trainer mit simulierter Bash, 30 Lektionen und 240 Übungen. Eigene Karte in Linux-Orange mit LX-Symbol.
+- Lernstände unter %AppData%\LinuxLab löscht die Suite nicht.
+
 DEV Suite 0.2.7
 - Originales, transparentes GD-Signet.
 - Lernstand-Verwaltung und Suite-Update in der Seitenleiste.

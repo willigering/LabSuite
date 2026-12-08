@@ -4,7 +4,7 @@ Installiert, öffnet und aktualisiert die IT-Lernprogramme von Gering Digital.
 Entwickler: Willi Gering, Gering Digital
 Lizenz: MIT-Lizenz
 
-Enthalten sind JSLab, PythonLab, C#Lab, SQLLab und NetLab.
+Enthalten sind JSLab, PythonLab, C#Lab, SQLLab, NetLab und LinuxLab.
 C#Lab ist das Programm aus dem Projekt SharpLab und erscheint nur einmal.
 
 Die Programmdatei heißt weiterhin LabSuite.exe. Installation: %LOCALAPPDATA%\Programs\LabSuite
