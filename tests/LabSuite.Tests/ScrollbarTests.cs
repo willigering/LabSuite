@@ -220,7 +220,7 @@ public class ScrollbarTests
     private static StackPanel Karten(double hoehe)
     {
         var panel = new StackPanel();
-        var namen = new[] { "JSLab", "PythonLab", "C#Lab", "SQLLab", "NetLab" };
+        var namen = new[] { "JSLab", "PythonLab", "C#Lab", "SQLLab", "NetLab", "LinuxLab" };
         foreach (var name in namen)
         {
             panel.Children.Add(new Border

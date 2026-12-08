@@ -7,18 +7,27 @@ namespace LabSuite.Tests;
 public class KatalogTests
 {
     [Fact]
-    public void GenauFuenfLernlabsUndEinCsharp()
+    public void GenauSechsLernlabsUndEinCsharp()
     {
-        Assert.Equal(5, Katalog.Alle.Count);
+        Assert.Equal(6, Katalog.Alle.Count);
         Assert.Single(Katalog.Alle, lab => lab.Name == "C#Lab");
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Name == "SharpLab");
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Name.Contains("Convy", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Name.Contains("Desk", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(Katalog.Alle, lab => lab.Name == "SQLLab");
         Assert.Contains(Katalog.Alle, lab => lab.Name == "NetLab");
+        Assert.Contains(Katalog.Alle, lab => lab.Name == "LinuxLab");
         Assert.Contains(Katalog.Alle, lab => lab.Name == "JSLab");
         Assert.Contains(Katalog.Alle, lab => lab.Name == "PythonLab");
         Assert.Equal(Katalog.Alle.Count, Katalog.Alle.Select(lab => lab.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void JedesLabHatEigeneFarbeKuerzelUndSymbol()
+    {
+        Assert.Equal(Katalog.Alle.Count, Katalog.Alle.Select(lab => lab.Farbe.ToUpperInvariant()).Distinct().Count());
+        Assert.Equal(Katalog.Alle.Count, Katalog.Alle.Select(lab => lab.Kuerzel).Distinct().Count());
+        Assert.Equal(Katalog.Alle.Count, Katalog.Alle.Select(lab => lab.IconDatei).Distinct().Count());
     }
 
     [Fact]
@@ -46,6 +55,14 @@ public class KatalogTests
         Assert.Equal("NetLab-Setup.exe", netlab.SetupName);
         Assert.Equal("NetLab.exe", netlab.ExeName);
         Assert.Equal("https://geringdigital.de/netlab/", netlab.Seite);
+        var linuxlab = Katalog.Alle.Single(lab => lab.Id == "linuxlab");
+        Assert.Equal("#F28C28", linuxlab.Farbe);
+        Assert.Equal("LX", linuxlab.Kuerzel);
+        Assert.Equal("willigering/LinuxLab", linuxlab.Repo);
+        Assert.Equal("LinuxLab-Setup.exe", linuxlab.SetupName);
+        Assert.Equal("LinuxLab.exe", linuxlab.ExeName);
+        Assert.Equal("https://geringdigital.de/linuxlab/", linuxlab.Seite);
+        Assert.Equal("linuxlab.ico", linuxlab.IconDatei);
     }
 
     [Fact]
@@ -164,6 +181,7 @@ public class InstallationTests
         Assert.True(DatenSchutz.IstGeschuetzt("CSharpLernen"));
         Assert.True(DatenSchutz.IstGeschuetzt("JSLab"));
         Assert.True(DatenSchutz.IstGeschuetzt("NetLab"));
+        Assert.True(DatenSchutz.IstGeschuetzt("LinuxLab"));
         Assert.False(DatenSchutz.IstGeschuetzt("DeskRecall"));
     }
 }
