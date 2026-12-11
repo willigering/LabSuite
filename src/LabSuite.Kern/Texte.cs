@@ -79,7 +79,7 @@ public static class Filter
 /// </summary>
 public static class DatenSchutz
 {
-    public static readonly string[] Lernordner = { "JSLab", "PythonLab", "CSharpLernen", "SQLLab", "NetLab", "LinuxLab", "LabSuite" };
+    public static readonly string[] Lernordner = { "JSLab", "PythonLab", "CSharpLernen", "SQLLab", "NetLab", "LinuxLab", "FixLab", "LabSuite" };
 
     public static bool IstGeschuetzt(string ordnerName)
     {

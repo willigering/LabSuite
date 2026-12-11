@@ -4,7 +4,7 @@ namespace LabSuite;
 public static class Produkt
 {
     public const string Name = "DEV Suite";
-    public const string Version = "0.2.8";
+    public const string Version = "0.2.9";
     public const string Entwickler = "Willi Gering";
     public const string Firma = "Gering Digital";
     public const string UserAgent = "LabSuite/" + Version + " (Gering Digital)";
@@ -19,7 +19,7 @@ public static class Produkt
         Name = Name,
         Kuerzel = "GD",
         Beschreibung = "Installiert, öffnet und aktualisiert die IT-Lernprogramme.",
-        Kurz = "JSLab, PythonLab, C#Lab, SQLLab, NetLab und LinuxLab",
+        Kurz = "JSLab, PythonLab, C#Lab, SQLLab, NetLab, LinuxLab und FixLab",
         Farbwort = "",
         Farbe = "#C084FC",
         Repo = Repo,
