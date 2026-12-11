@@ -156,7 +156,7 @@ Write-Host "Neu installiert: $($neu.FullName) $(Dateiversion $neu.FullName)"
 # Karten unterhalb des sichtbaren Bereichs meldet UIAutomation nicht, daher zählt die Statuszeile.
 $beide = Warte 120 {
   $f = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
-  @($f.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like '2 von 6 Anwendungen installiert*' }).Count -ge 1
+  @($f.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like '2 von 7 Anwendungen installiert*' }).Count -ge 1
 }
 Pruefe $beide 'die Suite zeigt beide Apps als installiert'
 foreach ($datei in @($sqlExe, $neu.FullName)) {

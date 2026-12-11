@@ -9,7 +9,8 @@ public class KatalogTests
     [Fact]
     public void GenauSechsLernlabsUndEinCsharp()
     {
-        Assert.Equal(6, Katalog.Alle.Count);
+        Assert.Equal(7, Katalog.Alle.Count);
+        Assert.Contains(Katalog.Alle, lab => lab.Name == "FixLab");
         Assert.Single(Katalog.Alle, lab => lab.Name == "C#Lab");
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Name == "SharpLab");
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Name.Contains("Convy", StringComparison.OrdinalIgnoreCase));
@@ -63,6 +64,10 @@ public class KatalogTests
         Assert.Equal("LinuxLab.exe", linuxlab.ExeName);
         Assert.Equal("https://geringdigital.de/linuxlab/", linuxlab.Seite);
         Assert.Equal("linuxlab.ico", linuxlab.IconDatei);
+        var fixlab = Katalog.Alle.Single(lab => lab.Id == "fixlab");
+        Assert.Equal("#A78BFA", fixlab.Farbe);
+        Assert.Equal("willigering/FixLab", fixlab.Repo);
+        Assert.Equal("FixLab-Setup.exe", fixlab.SetupName);
     }
 
     [Fact]
@@ -182,6 +187,7 @@ public class InstallationTests
         Assert.True(DatenSchutz.IstGeschuetzt("JSLab"));
         Assert.True(DatenSchutz.IstGeschuetzt("NetLab"));
         Assert.True(DatenSchutz.IstGeschuetzt("LinuxLab"));
+        Assert.True(DatenSchutz.IstGeschuetzt("FixLab"));
         Assert.False(DatenSchutz.IstGeschuetzt("DeskRecall"));
     }
 }

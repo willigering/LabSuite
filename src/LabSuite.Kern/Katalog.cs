@@ -190,6 +190,33 @@ public static class Katalog
                 CodeBau.Zeile(CodeBau.Schlussel("ls"), CodeBau.Text(" -l ~")),
                 CodeBau.Zeile(CodeBau.Schlussel("grep"), CodeBau.Text(" -c "), CodeBau.Zeichen("\"Linux\""), CodeBau.Text(" notizen.txt"))
             }
+        },
+        new LabEintrag
+        {
+            Id = "fixlab",
+            Name = "FixLab",
+            Kuerzel = "FX",
+            Beschreibung = "Die interaktive Fehlerwerkstatt",
+            Kurz = "Störungen finden und beheben",
+            Farbwort = "Fehler",
+            Farbe = "#A78BFA",
+            Repo = "willigering/FixLab",
+            SetupName = "FixLab-Setup.exe",
+            ExeName = "FixLab.exe",
+            UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FixLab",
+            AppKey = @"Software\Gering Digital\FixLab",
+            StandardOrdner = "FixLab",
+            // Noch keine Produktseite auf geringdigital.de; leer blendet den Menüpunkt aus.
+            Seite = "",
+            IconDatei = "fixlab.ico",
+            TitelDatei = "fixlab-titel.png",
+            TitelIstKachel = false,
+            CodeDatei = "diagnose",
+            Code = new[]
+            {
+                CodeBau.Zeile(CodeBau.Schlussel("ipconfig"), CodeBau.Text(" /all")),
+                CodeBau.Zeile(CodeBau.Schlussel("ping"), CodeBau.Text(" 192.168.178.1"))
+            }
         }
     };
 }
