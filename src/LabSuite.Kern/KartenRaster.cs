@@ -10,9 +10,12 @@ public static class KartenRaster
 
     public static bool Kompakt(double fensterBreite) => fensterBreite < KompaktAb;
 
-    public static int Spalten(double fensterBreite)
+    public static int Spalten(double fensterBreite) => Spalten(fensterBreite, Kompakt(fensterBreite));
+
+    /// <summary>Spalten bei bekannter Seitenleiste (auch bei manuell ein- oder ausgeklappter).</summary>
+    public static int Spalten(double fensterBreite, bool seitenleisteSchmal)
     {
-        var seite = Kompakt(fensterBreite) ? SeiteSchmal : SeiteBreit;
+        var seite = seitenleisteSchmal ? SeiteSchmal : SeiteBreit;
         var inhalt = fensterBreite - seite - Rand;
         return inhalt < 520 ? 1 : inhalt < 820 ? 2 : inhalt < 1120 ? 3 : 4;
     }
