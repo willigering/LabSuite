@@ -147,16 +147,25 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
+    // Manuelle Wahl der Seitenleiste; null = automatisch nach Fensterbreite. Gilt für diese Sitzung.
+    private bool? _seitenleisteManuell;
+
+    private void Seitenleiste_Click(object sender, RoutedEventArgs e)
+    {
+        _seitenleisteManuell = !_kompakt;
+        Fenster_SizeChanged(this, null);
+    }
+
     private void Fenster_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var kompakt = KartenRaster.Kompakt(ActualWidth);
+        var kompakt = _seitenleisteManuell ?? KartenRaster.Kompakt(ActualWidth);
         if (kompakt != _kompakt)
         {
             _kompakt = kompakt;
             On(nameof(Kompakt));
             On(nameof(SeitenBreite));
         }
-        var spalten = KartenRaster.Spalten(ActualWidth);
+        var spalten = KartenRaster.Spalten(ActualWidth, kompakt);
         var raster = FindeRaster(KartenListe);
         if (raster != null && raster.Columns != spalten)
             raster.Columns = spalten;

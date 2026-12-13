@@ -91,3 +91,13 @@ public class KartenRasterTests
     [InlineData(1920, 4)]
     public void Typische_Fenstergroessen(double breite, int erwartet) => Assert.Equal(erwartet, KartenRaster.Spalten(breite));
 }
+
+public class SeitenleisteTests
+{
+    [Fact]
+    public void Manuell_schmale_Leiste_gibt_dem_Raster_mehr_Platz()
+    {
+        Assert.True(KartenRaster.Spalten(1000, true) >= KartenRaster.Spalten(1000, false));
+        Assert.Equal(KartenRaster.Spalten(1280), KartenRaster.Spalten(1280, false));
+    }
+}

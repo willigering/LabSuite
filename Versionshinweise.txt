@@ -1,3 +1,7 @@
+DEV Suite 0.3.1
+
+- Die Seitenleiste lässt sich jetzt von Hand ein- und ausklappen (Knopf oben links, mit Tastatur erreichbar). Ohne Eingriff richtet sie sich weiter nach der Fensterbreite; das Kartenraster passt sich der Wahl an.
+
 DEV Suite 0.3.0
 
 - Installation und Update prüfen jetzt den Exit-Code des Setups und die installierte Version. Erfolg wird nur gemeldet, wenn beides stimmt; sonst steht der Grund an der Karte.
