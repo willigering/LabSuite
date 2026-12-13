@@ -14,6 +14,21 @@ public sealed class Einstellungen
     [JsonPropertyName("portablePfade")]
     public Dictionary<string, string> PortablePfade { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    [JsonPropertyName("zuletzt")]
+    public List<string> Zuletzt { get; set; } = new();
+
+    /// <summary>Merkt eine geöffnete Anwendung ganz vorn; höchstens drei, ohne Doppelte.</summary>
+    public void ZuletztMerken(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return;
+        Zuletzt ??= new List<string>();
+        Zuletzt.RemoveAll(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase));
+        Zuletzt.Insert(0, id);
+        if (Zuletzt.Count > 3)
+            Zuletzt.RemoveRange(3, Zuletzt.Count - 3);
+    }
+
     public string PortablePfad(string id)
     {
         if (PortablePfade == null || string.IsNullOrWhiteSpace(id))

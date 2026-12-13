@@ -101,3 +101,17 @@ public class SeitenleisteTests
         Assert.Equal(KartenRaster.Spalten(1280), KartenRaster.Spalten(1280, false));
     }
 }
+
+public class ZuletztGeoeffnetTests
+{
+    [Fact]
+    public void Hoechstens_drei_ohne_Doppelte_neueste_zuerst()
+    {
+        var e = new Einstellungen();
+        foreach (var id in new[] { "a", "b", "c", "b", "d" })
+            e.ZuletztMerken(id);
+        Assert.Equal(new[] { "d", "b", "c" }, e.Zuletzt);
+        e.ZuletztMerken("");
+        Assert.Equal(3, e.Zuletzt.Count);
+    }
+}
