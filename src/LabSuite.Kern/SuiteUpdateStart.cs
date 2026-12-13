@@ -33,6 +33,7 @@ Start-Sleep -Seconds 2
 $setupFile = $env:LABSUITE_SETUP
 $setupArgs = $env:LABSUITE_ARGS
 $appFile = $env:LABSUITE_EXE
+$exit = -1
 if ($setupFile -and (Test-Path -LiteralPath $setupFile)) {
   try {
     $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -42,7 +43,8 @@ if ($setupFile -and (Test-Path -LiteralPath $setupFile)) {
     $setupProc = [System.Diagnostics.Process]::Start($psi)
     if ($setupProc) {
       $setupProc.WaitForExit()
-      Write-Log ('Setup beendet ' + $setupProc.ExitCode)
+      $exit = $setupProc.ExitCode
+      Write-Log ('Setup beendet ' + $exit)
     } else {
       Write-Log 'Setup ohne Prozess'
     }
@@ -52,6 +54,24 @@ if ($setupFile -and (Test-Path -LiteralPath $setupFile)) {
 } else {
   Write-Log 'Setup-Datei fehlt'
 }
+$installiert = ''
+if ($appFile -and (Test-Path -LiteralPath $appFile)) {
+  try { $installiert = (Get-Item -LiteralPath $appFile).VersionInfo.ProductVersion } catch {}
+}
+$erwartet = $env:LABSUITE_VERSION
+$gleich = $false
+if ($installiert -and $erwartet) {
+  try { $gleich = ([version]($installiert -replace '[^0-9.].*$','')).ToString(3) -eq ([version]$erwartet).ToString(3) } catch {}
+}
+$ok = ($exit -eq 0) -and $gleich
+Write-Log ('Ergebnis ok=' + $ok + ' installiert=' + $installiert + ' erwartet=' + $erwartet)
+try {
+  $status = [ordered]@{ Erfolg = $ok; ExitCode = $exit; Erwartet = $erwartet; Installiert = $installiert; Zeit = (Get-Date -Format 's') }
+  $statusFile = Join-Path $logDir 'update-status.json'
+  if ($ok) { Remove-Item -LiteralPath $statusFile -ErrorAction SilentlyContinue }
+  else { ($status | ConvertTo-Json) | Set-Content -LiteralPath $statusFile -Encoding UTF8 }
+} catch { Write-Log ('Status nicht geschrieben ' + $_.Exception.Message) }
+try { if ($setupFile) { Remove-Item -LiteralPath (Split-Path -Parent $setupFile) -Recurse -Force -ErrorAction SilentlyContinue } } catch {}
 if ($appFile -and (Test-Path -LiteralPath $appFile)) {
   try {
     $app = New-Object System.Diagnostics.ProcessStartInfo
@@ -80,7 +100,7 @@ if ($appFile -and (Test-Path -LiteralPath $appFile)) {
         return Tragbar(setup) && Tragbar(exe) && argumente != null && argumente.IndexOfAny(new[] { '\r', '\n', '"' }) < 0;
     }
 
-    public static ProcessStartInfo Prozess(string skriptPfad, int pid, string setup, string argumente, string exe)
+    public static ProcessStartInfo Prozess(string skriptPfad, int pid, string setup, string argumente, string exe, string erwarteteVersion = "")
     {
         var start = new ProcessStartInfo
         {
@@ -94,6 +114,7 @@ if ($appFile -and (Test-Path -LiteralPath $appFile)) {
         start.Environment["LABSUITE_SETUP"] = setup ?? "";
         start.Environment["LABSUITE_ARGS"] = argumente ?? "";
         start.Environment["LABSUITE_EXE"] = exe ?? "";
+        start.Environment["LABSUITE_VERSION"] = Versionen.OhneV(erwarteteVersion ?? "");
         return start;
     }
 

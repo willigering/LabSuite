@@ -42,6 +42,29 @@ public sealed class GlobalerLernstandTests : IDisposable
     }
 
     [Fact]
+    public void UnterschiedlicheStaendeWerdenGesichertUndNichtUeberschrieben()
+    {
+        var lokal = Path.Combine(wurzel, "modul", "fortschritt.json");
+        var bisher = Path.Combine(wurzel, "bisher", "fortschritt.json");
+        var ordner = Path.Combine(wurzel, "Nas");
+        GlobalerLernstand.AtomarSchreiben(lokal, "lokal geändert");
+        GlobalerLernstand.AtomarSchreiben(bisher, "bisher");
+        GlobalerLernstand.AtomarSchreiben(Path.Combine(ordner, "FixLab", "fortschritt.json"), "stand im ordner");
+        GlobalerLernstand.Speichern("Netzwerk", ordner, Konfiguration);
+
+        var start = GlobalerLernstand.Ermitteln("FixLab", bisher, lokal, Konfiguration);
+        Assert.NotNull(start.Hinweis);
+        Assert.Contains("gesichert", start.Hinweis);
+        Assert.Equal("stand im ordner", File.ReadAllText(start.Datei));
+        var sicherung = Directory.GetDirectories(Path.Combine(ordner, "FixLab"), "Konflikt-*").Single();
+        Assert.Equal("lokal geändert", File.ReadAllText(Path.Combine(sicherung, "lokal-fortschritt.json")));
+        Assert.Equal("stand im ordner", File.ReadAllText(Path.Combine(sicherung, "ordner-fortschritt.json")));
+
+        // Derselbe Konflikt wird nicht bei jedem Start erneut gemeldet.
+        Assert.Null(GlobalerLernstand.Ermitteln("FixLab", bisher, lokal, Konfiguration).Hinweis);
+    }
+
+    [Fact]
     public void ZielkonfliktUndAusfallErhaltenVorhandeneDateien()
     {
         var lokal = Path.Combine(wurzel, "modul", "fortschritt.json");

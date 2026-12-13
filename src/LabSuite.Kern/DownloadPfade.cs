@@ -19,6 +19,18 @@ public static class DownloadPfade
         return Path.Combine(Basis(temp), id, setupName);
     }
 
+    /// <summary>Eindeutiger Pfad je Lauf: zwei Downloads derselben Datei überschreiben sich nie.</summary>
+    public static string NeuerLauf() => Guid.NewGuid().ToString("N").Substring(0, 12);
+
+    public static string DateiEindeutig(string temp, string id, string setupName, string lauf)
+    {
+        if (!SichererName(lauf))
+            throw new ArgumentException("Unsicherer Laufname.");
+        if (!SichererName(id) || !SichererName(setupName))
+            throw new ArgumentException("Unsicherer Downloadname.");
+        return Path.Combine(Basis(temp), id, lauf, setupName);
+    }
+
     public static bool DarfEntfernen(string temp, string datei)
     {
         if (string.IsNullOrWhiteSpace(datei))
