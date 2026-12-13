@@ -40,7 +40,7 @@ public class InstallErgebnisTests
     [Fact]
     public void UpdateStatus_wird_gelesen_und_meldet_Fehler_mit_Hinweis_auf_alte_Version()
     {
-        var s = SuiteUpdateStatus.Lesen("{\"Erfolg\":false,\"ExitCode\":2,\X,\"Zeit\":\"2026-12-13T10:00:00\"}");
+        var s = SuiteUpdateStatus.Lesen("{\"Erfolg\":false,\"ExitCode\":2,\"Erwartet\":\"0.3.0\",\"Installiert\":\"0.2.9\",\"Zeit\":\"2026-12-13T10:00:00\"}");
         Assert.NotNull(s);
         var text = s.FehlerText();
         Assert.Contains("Code 2", text);
