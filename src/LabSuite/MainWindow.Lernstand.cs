@@ -27,6 +27,11 @@ public partial class MainWindow
         {
             var gespeichert = GlobalerLernstand.Lesen();
             LernstandFelderSetzen(gespeichert ?? LernstandStandard());
+            LernstandAktiv.Text = gespeichert is null
+                ? "Aktiver Ordner: keiner gewählt. Jedes Modul speichert lokal in seinem eigenen Ordner."
+                : "Aktiver Ordner: " + gespeichert.Ordner + (Directory.Exists(gespeichert.Ordner)
+                    ? ""
+                    : " (gerade nicht erreichbar – die Module speichern solange lokal weiter und gleichen beim nächsten Start ab)");
             LernstandStatus.Text = gespeichert is null
                 ? "Empfohlener Ordner. Wähle oder übernimm ihn, um ihn für alle Module zu aktivieren."
                 : "Globaler Ordner aktiv. Laufende Module übernehmen Änderungen nach einem Neustart.";
@@ -34,6 +39,7 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
             LernstandFelderSetzen(LernstandStandard());
+            LernstandAktiv.Text = "Aktiver Ordner: unbekannt (Einstellung nicht lesbar).";
             LernstandStatus.Text = "Die bisherige Einstellung konnte nicht gelesen werden. Bitte wähle den Ordner erneut.";
         }
     }
@@ -79,14 +85,14 @@ public partial class MainWindow
         if (dialog.ShowDialog(this) == true)
         {
             LernstandPfad.Text = dialog.FolderName;
-            LernstandUebernehmen();
+            LernstandStatus.Text = "Entwurf: Dieser Ordner ist noch nicht aktiv. Wähle „Speicherort übernehmen“, um ihn zu speichern.";
         }
     }
 
     private void LernstandStandard_Click(object sender, RoutedEventArgs e)
     {
         LernstandFelderSetzen(LernstandStandard());
-        LernstandUebernehmen();
+        LernstandStatus.Text = "Entwurf: Der Vorschlag ist noch nicht aktiv. Wähle „Speicherort übernehmen“, um ihn zu speichern.";
     }
 
     private void LernstandSpeichern_Click(object sender, RoutedEventArgs e) => LernstandUebernehmen();

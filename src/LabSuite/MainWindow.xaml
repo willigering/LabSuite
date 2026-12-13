@@ -178,10 +178,12 @@
                        AutomationProperties.Name="Globaler Lernstand-Ordner"/>
               <WrapPanel Margin="0,8,0,0">
                 <Button Content="Ordner wählen" Style="{StaticResource LeiseKnopf}" Margin="0,0,8,6" Click="LernstandWaehlen_Click"/>
-                <Button Content="Übernehmen" Style="{StaticResource PrimaerKnopf}" Margin="0,0,8,6" Click="LernstandSpeichern_Click"/>
-                <Button Content="Standard" Style="{StaticResource LeiseKnopf}" Margin="0,0,8,6" Click="LernstandStandard_Click"/>
-                <Button Content="Ordner öffnen" Style="{StaticResource LeiseKnopf}" Margin="0,0,8,6" Click="LernstandOeffnen_Click"/>
+                <Button Content="Speicherort übernehmen" Style="{StaticResource PrimaerKnopf}" Margin="0,0,8,6" Click="LernstandSpeichern_Click"/>
+                <Button Content="Standard vorschlagen" Style="{StaticResource LeiseKnopf}" Margin="0,0,8,6" Click="LernstandStandard_Click"/>
+                <Button Content="Aktiven Ordner öffnen" Style="{StaticResource LeiseKnopf}" Margin="0,0,8,6" Click="LernstandOeffnen_Click"/>
               </WrapPanel>
+              <TextBlock x:Name="LernstandAktiv" TextWrapping="Wrap" Foreground="#FFFFFF" Margin="0,6,0,3" FontWeight="SemiBold"
+                         AutomationProperties.Name="Aktiver Lernstand-Ordner"/>
               <TextBlock x:Name="LernstandHinweis" TextWrapping="Wrap" Foreground="#A6A6B6" Margin="0,3,0,3"/>
               <TextBlock x:Name="LernstandStatus" TextWrapping="Wrap" Foreground="#E9D5FF" AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>

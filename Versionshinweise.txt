@@ -1,3 +1,12 @@
+DEV Suite 0.3.0
+
+- Installation und Update prüfen jetzt den Exit-Code des Setups und die installierte Version. Erfolg wird nur gemeldet, wenn beides stimmt; sonst steht der Grund an der Karte.
+- Scheitert ein Update der Suite selbst, läuft die bisherige Version weiter und zeigt beim nächsten Start, was schiefging (Datei update-status.json unter %AppData%\LabSuite).
+- Jeder Download liegt in einem eigenen, eindeutigen temporären Ordner und wird nach der Installation entfernt. Die SHA-256-Prüfung bleibt.
+- Lernstand: Der aktive Ordner steht getrennt im Feld „Aktiver Ordner“. „Ordner wählen“ und „Standard vorschlagen“ ändern nur den Entwurf; gespeichert wird erst mit „Speicherort übernehmen“. „Aktiven Ordner öffnen“ öffnet genau den aktiven Pfad.
+- Unterscheiden sich lokaler Stand und Stand im gewählten Ordner (z. B. nach einer Offline-Phase), werden beide Versionen in einem Ordner „Konflikt-…“ gesichert; aktiv bleibt der Stand im Ordner. Es wird nichts überschrieben und nichts automatisch zusammengeführt.
+- Das Kartenraster springt beim Verbreitern des Fensters nicht mehr: Die Seitenleiste wird erst unter 900 Pixel Breite schmal.
+
 DEV Suite 0.2.9
 
 - Neues Modul FixLab: simulierte Hardware- und Netzwerkstörungen finden und beheben. Eigene Karte in Violett mit FX-Symbol.

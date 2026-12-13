@@ -121,22 +121,42 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private async void Fenster_Loaded(object sender, RoutedEventArgs e)
     {
         Fenster_SizeChanged(this, null);
+        ZeigeLetztesUpdateErgebnis();
         if (_einstellungen.UpdateBeimStart)
             await PruefenAlleAsync();
     }
 
+    /// <summary>Ist das letzte Suite-Update gescheitert, steht der Grund beim nächsten Start hier (die bisherige Version läuft weiter).</summary>
+    private void ZeigeLetztesUpdateErgebnis()
+    {
+        try
+        {
+            var datei = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LabSuite", SuiteUpdateStatus.DateiName);
+            if (!File.Exists(datei))
+                return;
+            var status = SuiteUpdateStatus.Lesen(File.ReadAllText(datei));
+            var text = status?.FehlerText();
+            File.Delete(datei);
+            if (text == null)
+                return;
+            SetzeStatus(text, false, true);
+            Dialoge.Hinweis(this, "DEV Suite Update", text);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
     private void Fenster_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var kompakt = ActualWidth < 1080;
+        var kompakt = KartenRaster.Kompakt(ActualWidth);
         if (kompakt != _kompakt)
         {
             _kompakt = kompakt;
             On(nameof(Kompakt));
             On(nameof(SeitenBreite));
         }
-        var seite = _kompakt ? 72 : 224;
-        var inhalt = ActualWidth - seite - 56;
-        var spalten = inhalt < 520 ? 1 : inhalt < 820 ? 2 : inhalt < 1120 ? 3 : 4;
+        var spalten = KartenRaster.Spalten(ActualWidth);
         var raster = FindeRaster(KartenListe);
         if (raster != null && raster.Columns != spalten)
             raster.Columns = spalten;
@@ -436,7 +456,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             _abbruch[karte.Eintrag.Id] = laden;
             karte.BeginneDownload();
             MerkeDownload(karte);
-            ziel = DownloadPfade.Datei(Path.GetTempPath(), karte.Eintrag.Id, karte.Eintrag.SetupName);
+            ziel = DownloadPfade.DateiEindeutig(Path.GetTempPath(), karte.Eintrag.Id, karte.Eintrag.SetupName, DownloadPfade.NeuerLauf());
             _downloadZiele[karte.Eintrag.Id] = ziel;
             var erwartet = await ErwartetePruefsumme(karte, laden.Token);
             if (laden.IsCancellationRequested)
@@ -470,21 +490,30 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             var argumente = InstallBefehl.Argumente(
                 karte.Befund.RegistryDa,
                 Installation.Zielordner(_einstellungen.InstallationsOrt, karte.Eintrag.StandardOrdner));
-            var prozess = Process.Start(new ProcessStartInfo
+            int? exitCode = null;
+            using (var prozess = Process.Start(new ProcessStartInfo
             {
                 FileName = ziel,
                 Arguments = argumente,
                 UseShellExecute = true
-            });
-            if (prozess != null)
-                await prozess.WaitForExitAsync(_leben.Token);
+            }))
+            {
+                if (prozess != null)
+                {
+                    await prozess.WaitForExitAsync(_leben.Token);
+                    exitCode = prozess.ExitCode;
+                }
+            }
             await Task.Delay(400, _leben.Token);
             var befund = InstallationLesen(karte.Eintrag);
             karte.SetzeBefund(befund);
             karte.BeendeLauf();
             Anwenden();
-            if (!befund.ExeDa)
-                karte.SetzeFehler("Die Installation wurde abgebrochen. Wenn die Anwendung noch läuft, schließe sie und versuche es erneut.");
+            // Erfolg nur, wenn der Installer sauber endete UND die erwartete Version installiert ist.
+            var bewertung = InstallErgebnis.Bewerten(exitCode, befund.ExeDa, befund.Version, karte.Release?.Version);
+            if (!bewertung.Erfolg)
+                karte.SetzeFehler(bewertung.Meldung);
+            AufraeumenNachInstallation(ziel);
         }
         catch (OperationCanceledException)
         {
@@ -508,6 +537,22 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 laden.Dispose();
             }
             tor.Release();
+        }
+    }
+
+    /// <summary>Entfernt den eindeutigen Download-Ordner des Laufs (nur unter %TEMP%\LabSuite\downloads).</summary>
+    private static void AufraeumenNachInstallation(string ziel)
+    {
+        try
+        {
+            if (!DownloadPfade.Entfernen(Path.GetTempPath(), ziel))
+                return;
+            var ordner = Path.GetDirectoryName(Path.GetFullPath(ziel));
+            if (ordner != null && Directory.Exists(ordner) && !Directory.EnumerateFileSystemEntries(ordner).Any())
+                Directory.Delete(ordner);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
         }
     }
 
@@ -894,7 +939,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 return;
             }
             temp = Path.GetTempPath();
-            ziel = DownloadPfade.Datei(temp, "labsuite", eintrag.SetupName);
+            ziel = DownloadPfade.DateiEindeutig(temp, "labsuite", eintrag.SetupName, DownloadPfade.NeuerLauf());
             await DateiDownload.Laden(_http, release.SetupUrl, ziel, null, _leben.Token);
             if (!HashPruefung.Gleich(HashPruefung.Sha256Datei(ziel), erwartet.Hex))
             {
@@ -910,7 +955,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 return;
             }
             var skript = SuiteUpdateStart.SchreibeSkript(Path.Combine(temp, "LabSuite"));
-            var start = SuiteUpdateStart.Prozess(skript, Environment.ProcessId, ziel, argumente, exe);
+            var start = SuiteUpdateStart.Prozess(skript, Environment.ProcessId, ziel, argumente, exe, release.Version);
             using var prozess = Process.Start(start);
             if (prozess == null)
             {

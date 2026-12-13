@@ -73,12 +73,14 @@ internal static class GlobalerLernstand
             var zielordner = Path.GetDirectoryName(ziel)!;
             Schreibprobe(zielordner, anlegen: true);
             string? hinweis = null;
+            var zielWarDa = DateiVorhanden(ziel);
             if (quelle is not null && !GleicherPfad(quelle, ziel))
             {
                 if (!KopierenWennLeer(quelle, ziel))
                     hinweis = "Der Lernstand im gewählten Ordner wurde geladen. Der bisherige Lernstand bleibt an seinem Ort erhalten.";
             }
 
+            if (zielWarDa) hinweis = KonfliktSichern(lokaleDatei, ziel, zielordner) ?? hinweis;
             AtomarSchreiben(merkdatei, ziel);
             return new(ziel, true, hinweis);
         }
@@ -86,6 +88,28 @@ internal static class GlobalerLernstand
         {
             return new(lokaleDatei, true, "Der globale Lernstand-Ordner ist gerade nicht nutzbar. Änderungen werden für diese Sitzung lokal gespeichert und bleiben dort erhalten.");
         }
+    }
+
+    // Waren lokal (z. B. während der Ordner offline war) und im gewählten Ordner unterschiedliche Stände vorhanden,
+    // werden beide Versionen gesichert. Es wird nichts überschrieben und nichts automatisch zusammengeführt:
+    // der Stand im gewählten Ordner bleibt aktiv, der lokale Stand liegt als Kopie im Konfliktordner.
+    static string? KonfliktSichern(string lokaleDatei, string ziel, string zielordner)
+    {
+        if (GleicherPfad(lokaleDatei, ziel) || !DateiVorhanden(lokaleDatei) || !DateiVorhanden(ziel)) return null;
+        var lokal = File.ReadAllBytes(lokaleDatei);
+        var global = File.ReadAllBytes(ziel);
+        if (lokal.AsSpan().SequenceEqual(global)) return null;
+        var paar = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(lokal)) + "|" +
+                   Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(global));
+        var konfliktMerk = Path.Combine(Path.GetDirectoryName(lokaleDatei)!, "dev-suite-konflikt.txt");
+        if (File.Exists(konfliktMerk) && File.ReadAllText(konfliktMerk) == paar) return null;
+        var sicherung = Path.Combine(zielordner, "Konflikt-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        Directory.CreateDirectory(sicherung);
+        File.Copy(lokaleDatei, Path.Combine(sicherung, "lokal-" + Path.GetFileName(lokaleDatei)), overwrite: false);
+        File.Copy(ziel, Path.Combine(sicherung, "ordner-" + Path.GetFileName(ziel)), overwrite: false);
+        AtomarSchreiben(konfliktMerk, paar);
+        return "Lokal und im gewählten Ordner gab es unterschiedliche Lernstände. Beide Versionen wurden gesichert in: " + sicherung +
+               ". Aktiv ist der Stand im gewählten Ordner.";
     }
 
     static bool GleicherPfad(string links, string rechts) =>
