@@ -228,6 +228,11 @@
             </Button>
           </Grid>
 
+          <StackPanel x:Name="ZuletztZeile" Orientation="Horizontal" Margin="0,0,0,10" Visibility="Collapsed">
+            <TextBlock Text="Zuletzt geöffnet" Foreground="#A6A6B6" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <StackPanel x:Name="ZuletztKnoepfe" Orientation="Horizontal"/>
+          </StackPanel>
+
           <Grid Visibility="{Binding AppsSichtbar, Converter={StaticResource JaNein}}" MinHeight="220">
             <ItemsControl x:Name="KartenListe" ItemsSource="{Binding Karten}">
               <ItemsControl.ItemsPanel>

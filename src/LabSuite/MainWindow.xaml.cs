@@ -122,6 +122,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         Fenster_SizeChanged(this, null);
         ZeigeLetztesUpdateErgebnis();
+        ZuletztZeichnen();
         if (_einstellungen.UpdateBeimStart)
             await PruefenAlleAsync();
     }
@@ -626,6 +627,32 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         return Process.GetProcessesByName(prozess).Length == 0;
     }
 
+    /// <summary>Schmale Zeile mit den zuletzt geöffneten Anwendungen: ein Klick öffnet sie direkt.</summary>
+    private void ZuletztZeichnen()
+    {
+        ZuletztKnoepfe.Children.Clear();
+        foreach (var id in _einstellungen.Zuletzt ?? new List<string>())
+        {
+            var karte = Karten.FirstOrDefault(k => string.Equals(k.Eintrag.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (karte == null || !karte.OeffnenSichtbar)
+                continue;
+            var knopf = new Button
+            {
+                Content = karte.Eintrag.Name,
+                Style = (Style)FindResource("LeiseKnopf"),
+                MinWidth = 0,
+                Height = 28,
+                Padding = new Thickness(10, 0, 10, 0),
+                Margin = new Thickness(0, 0, 6, 0),
+                Tag = karte
+            };
+            System.Windows.Automation.AutomationProperties.SetName(knopf, karte.Eintrag.Name + " öffnen");
+            knopf.Click += (_, _) => Oeffnen(karte);
+            ZuletztKnoepfe.Children.Add(knopf);
+        }
+        ZuletztZeile.Visibility = ZuletztKnoepfe.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void Oeffnen(LabKarte karte)
     {
         var exePfad = karte.Befund.ExePfad;
@@ -641,6 +668,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             UseShellExecute = true,
             WorkingDirectory = string.IsNullOrEmpty(ordner) ? Path.GetDirectoryName(exePfad) : ordner
         });
+        _einstellungen.ZuletztMerken(karte.Eintrag.Id);
+        _einstellungen.Speichern(Einstellungen.DateiPfad());
+        ZuletztZeichnen();
     }
 
     private static void OrdnerOeffnen(string ordner)
@@ -758,6 +788,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void Anwenden()
     {
+        Dispatcher.BeginInvoke(new Action(() => { if (ZuletztZeile != null) ZuletztZeichnen(); }), System.Windows.Threading.DispatcherPriority.Background);
         var suche = Suche?.Text ?? "";
         var filter = _ansicht switch
         {
