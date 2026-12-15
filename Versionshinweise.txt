@@ -1,3 +1,9 @@
+DEV Suite 0.3.4
+
+- Fehlerbehebung: Die Suite hielt sich nach dem Update auf 0.3.3 selbst noch für 0.3.2 und bot dasselbe Update immer wieder an. Die Versionsangabe im Programm ist jetzt richtig.
+- Ein Test prüft ab sofort, dass die Versionsangaben im Programm, in den Projektdateien, im Installer und in diesen Hinweisen übereinstimmen.
+- Wenn bei dir noch „Version 0.3.3 verfügbar“ steht: einmal auf „Aktualisieren“ klicken. Das Update auf 0.3.4 funktioniert damit. Hilft das nicht, starte LabSuite-Setup.exe von der Release-Seite einmal von Hand.
+
 DEV Suite 0.3.3
 
 - Die Suche und die Knöpfe „Auf Updates prüfen“ und „Alle aktualisieren“ sitzen jetzt in der Seitenleiste und bleiben auf jeder Seite sichtbar. In der schmalen Seitenleiste öffnet das Such-Symbol ein kleines Suchfeld.
