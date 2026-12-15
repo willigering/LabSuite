@@ -32,6 +32,9 @@ Compress-Archive -Path (Join-Path $packen "*") -DestinationPath $zip
 $nsiQuelle = Join-Path $root "installer\LabSuite.nsi"
 $nsi = Join-Path $publish "LabSuite.nsi"
 [IO.File]::WriteAllText($nsi, [IO.File]::ReadAllText($nsiQuelle), $utf8bom)
+# Optik des Installers (suite-look.nsh) und Seitenbilder liegen neben dem Skript und müssen neben der .nsi liegen.
+Copy-Item (Join-Path $root "installer\suite-look.nsh") (Join-Path $publish "suite-look.nsh") -Force
+Copy-Item (Join-Path $root "installer\bilder") (Join-Path $publish "bilder") -Recurse -Force
 $makensis = "D:\Coding\SharpLab\tools\nsis\makensis.exe"
 if (-not (Test-Path $makensis)) { $makensis = "makensis" }
 # PowerShell 5.1 und 7 übergeben Argumente an native Programme unterschiedlich.

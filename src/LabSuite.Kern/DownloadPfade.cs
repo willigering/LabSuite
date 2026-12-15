@@ -87,6 +87,7 @@ public static class DownloadPfade
 public static class DownloadRegeln
 {
     public const string PhaseDownload = "download";
+    public const string PhasePruefung = "pruefen";
     public const string PhaseInstallation = "install";
 
     public static bool DarfAbbrechen(string phase) => phase == PhaseDownload;

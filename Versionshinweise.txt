@@ -1,3 +1,11 @@
+DEV Suite 0.3.3
+
+- Die Suche und die Knöpfe „Auf Updates prüfen“ und „Alle aktualisieren“ sitzen jetzt in der Seitenleiste und bleiben auf jeder Seite sichtbar. In der schmalen Seitenleiste öffnet das Such-Symbol ein kleines Suchfeld.
+- Die Kartenübersicht passt sich der Fensterhöhe an: Die Karten werden gleichmäßig kleiner, statt dass die Seite scrollt.
+- Die Seite „Downloads“ zeigt jeden Schritt einzeln: Herunterladen, Prüfen, Installieren, Fertig. Ein fertiger Eintrag behält keinen alten Text „Wird installiert“ mit laufendem Balken mehr.
+- Neue Symbole für NetLab (NL) und C#Lab sowie ein neues violettes Suite-Symbol. Der Scrollbalken ist korrigiert.
+- Der Installer der Suite hat ein dunkles Aussehen mit eigenem Fortschrittsbalken und Schritten („Schritt 2 von 3 …“). Das Fortschrittsbalken-Springen am Ende ist weg.
+
 DEV Suite 0.3.2
 
 - Neue schmale Zeile „Zuletzt geöffnet“ über den Karten: die drei zuletzt geöffneten Anwendungen mit einem Klick erreichbar (mit Tastatur bedienbar, mit eindeutigen Namen für Screenreader).

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 
@@ -117,6 +118,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public bool EinstellungenSichtbar => _ansicht == Ansicht.Einstellungen;
     public bool AlleAktualisierenAktiv => !_prueft && !_suiteAktualisiert && AnzahlUpdates > 0;
     public bool DownloadsLeer => Downloads.Count == 0;
+    public bool DownloadsErledigtSichtbar => Downloads.Any(p => p.Beendet);
 
     private async void Fenster_Loaded(object sender, RoutedEventArgs e)
     {
@@ -199,7 +201,41 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         _platzhalterSichtbar = string.IsNullOrEmpty(Suche.Text);
         On(nameof(PlatzhalterSichtbar));
+        if (SucheKompakt != null && SucheKompakt.Text != Suche.Text)
+            SucheKompakt.Text = Suche.Text;
+        // Die Suche steht jetzt in der Seitenleiste und ist überall erreichbar.
+        // Wer auf einer Seite ohne App-Liste tippt, bekommt die Treffer unter "Alle Apps".
+        if (IsLoaded && !AppsSichtbar && !string.IsNullOrEmpty(Suche.Text))
+        {
+            NavAlle.IsChecked = true;
+            return;
+        }
         Anwenden();
+    }
+
+    private void SucheKompakt_Click(object sender, RoutedEventArgs e) => SucheKompaktFenster.IsOpen = true;
+
+    private void SucheKompakt_Opened(object sender, EventArgs e)
+    {
+        SucheKompakt.Text = Suche.Text;
+        SucheKompakt.CaretIndex = SucheKompakt.Text.Length;
+        Dispatcher.BeginInvoke(() => Keyboard.Focus(SucheKompakt), System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    private void SucheKompakt_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (Suche.Text != SucheKompakt.Text)
+            Suche.Text = SucheKompakt.Text;
+    }
+
+    private void SucheKompakt_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Escape)
+        {
+            SucheKompaktFenster.IsOpen = false;
+            SucheKompaktKnopf.Focus();
+            e.Handled = true;
+        }
     }
 
     private async void Pruefen_Click(object sender, RoutedEventArgs e) => await PruefenAlleAsync();
@@ -265,6 +301,23 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var karte = _alle.FirstOrDefault(k => k.Eintrag.Id == posten.Id);
         if (karte != null)
             BrichtAb(karte);
+    }
+
+    private void DownloadAusblenden_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not DownloadPosten posten || !posten.Beendet)
+            return;
+        Downloads.Remove(posten);
+        On(nameof(DownloadsLeer));
+        On(nameof(DownloadsErledigtSichtbar));
+    }
+
+    private void DownloadsAufraeumen_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var fertig in Downloads.Where(p => p.Beendet).ToList())
+            Downloads.Remove(fertig);
+        On(nameof(DownloadsLeer));
+        On(nameof(DownloadsErledigtSichtbar));
     }
 
     private async void DownloadWiederholen_Click(object sender, RoutedEventArgs e)
@@ -435,6 +488,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
+    /// <summary>Höchstdauer eines stillen Setups. Danach bleibt der Eintrag nicht ewig auf „Installieren“ stehen.</summary>
+    private static readonly TimeSpan InstallerZeitgrenze = TimeSpan.FromMinutes(10);
+
     private async Task InstallierenAsync(LabKarte karte)
     {
         if (_suiteAktualisiert)
@@ -444,6 +500,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return;
         string ziel = null;
         CancellationTokenSource laden = null;
+        DownloadPosten posten = null;
+
+        // Jeder Fehlerweg setzt Karte und Download-Eintrag gemeinsam, damit beide denselben Endzustand zeigen.
+        void Scheitern(string text)
+        {
+            karte.SetzeFehler(text);
+            posten?.Scheitern(text);
+        }
+
         try
         {
             if (karte.Release == null || string.IsNullOrEmpty(karte.Release.SetupUrl))
@@ -465,7 +530,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             laden = CancellationTokenSource.CreateLinkedTokenSource(_leben.Token);
             _abbruch[karte.Eintrag.Id] = laden;
             karte.BeginneDownload();
-            MerkeDownload(karte);
+            posten = MerkeDownload(karte);
             ziel = DownloadPfade.DateiEindeutig(Path.GetTempPath(), karte.Eintrag.Id, karte.Eintrag.SetupName, DownloadPfade.NeuerLauf());
             _downloadZiele[karte.Eintrag.Id] = ziel;
             var erwartet = await ErwartetePruefsumme(karte, laden.Token);
@@ -473,7 +538,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 throw new OperationCanceledException(laden.Token);
             if (!erwartet.Vorhanden)
             {
-                karte.SetzeFehler(erwartet.Konflikt
+                Scheitern(erwartet.Konflikt
                     ? "Die Prüfsummen widersprechen sich. Der Download wurde nicht gestartet."
                     : "Für diese Datei fehlt die Prüfsumme. Der Download wurde nicht gestartet.");
                 return;
@@ -486,35 +551,59 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             await DateiDownload.Laden(_http, karte.Release.SetupUrl, ziel, fortschritt, laden.Token);
             if (laden.IsCancellationRequested)
                 throw new OperationCanceledException(laden.Token);
-            var ist = HashPruefung.Sha256Datei(ziel);
+
+            // Schritt 2: Prüfen. Die Summe wird außerhalb des Oberflächen-Threads berechnet.
+            karte.BeginnePruefung();
+            posten.BeginnePruefung();
+            var ist = await Task.Run(() => HashPruefung.Sha256Datei(ziel), laden.Token);
+            await Task.Delay(500, laden.Token);
             if (!HashPruefung.Gleich(ist, erwartet.Hex))
             {
                 DownloadPfade.Entfernen(Path.GetTempPath(), ziel);
-                karte.SetzeFehler("Die Prüfsumme stimmt nicht. Der Download wurde verworfen.");
+                Scheitern("Die Prüfsumme stimmt nicht. Der Download wurde verworfen.");
                 return;
             }
             _abbruch.Remove(karte.Eintrag.Id);
             laden.Dispose();
             laden = null;
+
+            // Schritt 3: Installieren (stilles Setup, kein eigenes Fenster).
             karte.BeginneInstallation();
+            posten.BeginneInstallation();
             var argumente = InstallBefehl.Argumente(
                 karte.Befund.RegistryDa,
                 Installation.Zielordner(_einstellungen.InstallationsOrt, karte.Eintrag.StandardOrdner));
             int? exitCode = null;
-            using (var prozess = Process.Start(new ProcessStartInfo
+            try
             {
-                FileName = ziel,
-                Arguments = argumente,
-                UseShellExecute = true
-            }))
-            {
+                using var zeit = CancellationTokenSource.CreateLinkedTokenSource(_leben.Token);
+                zeit.CancelAfter(InstallerZeitgrenze);
+                using var prozess = Process.Start(new ProcessStartInfo
+                {
+                    FileName = ziel,
+                    Arguments = argumente,
+                    UseShellExecute = true
+                });
                 if (prozess != null)
                 {
-                    await prozess.WaitForExitAsync(_leben.Token);
+                    await prozess.WaitForExitAsync(zeit.Token);
                     exitCode = prozess.ExitCode;
                 }
+                else
+                {
+                    // Ohne Prozess-Handle prüfen wir bis zu zwei Minuten lang, ob die Installation in der Registry auftaucht.
+                    for (var i = 0; i < 120 && !InstallationLesen(karte.Eintrag).ExeDa; i++)
+                        await Task.Delay(1000, zeit.Token);
+                }
+            }
+            catch (OperationCanceledException) when (!_leben.IsCancellationRequested)
+            {
+                Scheitern("Das Setup hat nach 10 Minuten nicht geantwortet. Prüfe, ob noch ein Setup-Fenster offen ist, und versuche es erneut.");
+                return;
             }
             await Task.Delay(400, _leben.Token);
+
+            // Ergebnis immer neu aus der Registry und der exe lesen, nicht aus dem Fortschritt ableiten.
             var befund = InstallationLesen(karte.Eintrag);
             karte.SetzeBefund(befund);
             karte.BeendeLauf();
@@ -522,7 +611,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             // Erfolg nur, wenn der Installer sauber endete UND die erwartete Version installiert ist.
             var bewertung = InstallErgebnis.Bewerten(exitCode, befund.ExeDa, befund.Version, karte.Release?.Version);
             if (!bewertung.Erfolg)
-                karte.SetzeFehler(bewertung.Meldung);
+                Scheitern(bewertung.Meldung);
+            else
+                posten.Fertig(befund.Version);
             AufraeumenNachInstallation(ziel);
         }
         catch (OperationCanceledException)
@@ -532,12 +623,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 if (!string.IsNullOrEmpty(ziel))
                     DownloadPfade.Entfernen(Path.GetTempPath(), ziel);
                 karte.SetzeFehler("Download abgebrochen.");
+                posten?.Abbrechen();
             }
         }
         catch (Exception ex)
         {
             if (IsLoaded)
-                karte.SetzeFehler("Das hat nicht geklappt: " + ex.Message);
+                Scheitern("Das hat nicht geklappt: " + ex.Message);
         }
         finally
         {
@@ -835,7 +927,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
-    private void MerkeDownload(LabKarte karte)
+    private DownloadPosten MerkeDownload(LabKarte karte)
     {
         DownloadPosten posten = null;
         foreach (var vorhanden in Downloads)
@@ -854,22 +946,40 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 Name = karte.Eintrag.Name,
                 Farbe = karte.FarbePinsel
             };
+            posten.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(DownloadPosten.Beendet))
+                    On(nameof(DownloadsErledigtSichtbar));
+            };
             Downloads.Add(posten);
             On(nameof(DownloadsLeer));
         }
-        posten.Uebernehmen(karte);
+        else
+        {
+            posten.BeginneDownload();
+        }
+        Uebernehme(posten, karte);
+        return posten;
     }
 
+    /// <summary>Übernimmt nur den echten Downloadfortschritt. Alle späteren Schritte setzt InstallierenAsync selbst.</summary>
     private void SyncDownload(LabKarte karte)
     {
         foreach (var posten in Downloads)
         {
             if (posten.Id == karte.Eintrag.Id)
             {
-                posten.Uebernehmen(karte);
+                Uebernehme(posten, karte);
                 return;
             }
         }
+    }
+
+    private static void Uebernehme(DownloadPosten posten, LabKarte karte)
+    {
+        if (posten.Phase != PostenPhase.Herunterladen || karte.Zustand != LabZustand.DownloadLaeuft)
+            return;
+        posten.SetzeDownload(karte.FortschrittText, karte.GeschwindigkeitText, karte.ProzentText, karte.FortschrittWert, karte.FortschrittUnbestimmt);
     }
 
     private void LadeEinstellungenFelder()
@@ -932,7 +1042,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         return pinsel;
     }
 
-    private static UniformGrid FindeRaster(DependencyObject wurzel)
+    private static KartenFlaeche FindeRaster(DependencyObject wurzel)
     {
         if (wurzel == null)
             return null;
@@ -940,7 +1050,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         for (var i = 0; i < anzahl; i++)
         {
             var kind = VisualTreeHelper.GetChild(wurzel, i);
-            if (kind is UniformGrid raster)
+            if (kind is KartenFlaeche raster)
                 return raster;
             var tiefer = FindeRaster(kind);
             if (tiefer != null)

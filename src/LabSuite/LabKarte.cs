@@ -117,6 +117,10 @@ public sealed class LabKarte : INotifyPropertyChanged
     {
         _phase = "";
         _geschwindigkeit = "";
+        // Reste des Laufs löschen, damit kein alter Text wie „Wird installiert“ an einer fertigen Karte hängen bleibt.
+        _fortschrittText = "";
+        _fortschrittWert = 0;
+        _fortschrittUnbestimmt = true;
         if (_zustand == LabZustand.DownloadLaeuft)
             SetzeZustand(LabZustand.NichtInstalliert);
         ZustandNeu();
@@ -186,12 +190,22 @@ public sealed class LabKarte : INotifyPropertyChanged
         Anzeige();
     }
 
+    public void BeginnePruefung()
+    {
+        _phase = DownloadRegeln.PhasePruefung;
+        _fortschrittText = "Die Datei wird geprüft";
+        _fortschrittUnbestimmt = true;
+        _geschwindigkeit = "";
+        SetzeZustand(LabZustand.DownloadLaeuft);
+        Anzeige();
+    }
+
     public void BeginneInstallation()
     {
         _phase = DownloadRegeln.PhaseInstallation;
         _fortschrittText = "Wird installiert. Der Lernstand bleibt erhalten.";
         _fortschrittUnbestimmt = true;
-        _fortschrittWert = 100;
+        _fortschrittWert = 0;
         _geschwindigkeit = "";
         SetzeZustand(LabZustand.DownloadLaeuft);
         Anzeige();
@@ -201,6 +215,8 @@ public sealed class LabKarte : INotifyPropertyChanged
     {
         _phase = "";
         _geschwindigkeit = "";
+        _fortschrittText = "";
+        _fortschrittWert = 0;
         _fehlerText = text;
         SetzeZustand(LabZustand.Fehler);
         Anzeige();
@@ -256,7 +272,7 @@ public sealed class LabKarte : INotifyPropertyChanged
                 _statusSchrift = UpdateText;
                 break;
             case LabZustand.DownloadLaeuft:
-                _statusText = _phase == DownloadRegeln.PhaseInstallation ? "Wird installiert" : "Download";
+                _statusText = _phase == DownloadRegeln.PhaseInstallation ? "Wird installiert" : _phase == DownloadRegeln.PhasePruefung ? "Wird geprüft" : "Download";
                 _aktionText = _statusText;
                 _aktionMoeglich = false;
                 _oeffnenSichtbar = Befund.ExeDa && _phase == DownloadRegeln.PhaseDownload;
@@ -348,7 +364,7 @@ public sealed class LabKarte : INotifyPropertyChanged
         if (_zustand == LabZustand.Fehler)
             return "Prüfung oder Download fehlgeschlagen";
         if (_zustand == LabZustand.DownloadLaeuft)
-            return _phase == DownloadRegeln.PhaseInstallation ? "Installation läuft" : "Download läuft";
+            return _phase == DownloadRegeln.PhaseInstallation ? "Installation läuft" : _phase == DownloadRegeln.PhasePruefung ? "Prüfung läuft" : "Download läuft";
         return "Noch nicht installiert";
     }
 

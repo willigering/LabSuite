@@ -59,6 +59,63 @@
           <TextBlock DockPanel.Dock="Top" Text="ÜBERSICHT" FontSize="11" Foreground="#C6C6D4" Margin="12,0,12,12"
                      Visibility="{Binding Kompakt, Converter={StaticResource Invert}}"/>
           <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <!-- Suche und App-Updates sitzen links bei "Suite aktualisieren". Sie bleiben auf jeder Seite sichtbar,
+                 damit die Leiste nicht springt; wer auf einer anderen Seite sucht, landet bei "Alle Apps". -->
+            <Border Height="1" Background="#282833" Margin="4,0,4,10"/>
+            <Border Background="#13131D" BorderBrush="#30303E" BorderThickness="1" CornerRadius="8" Height="38" Margin="0,0,0,8"
+                    Visibility="{Binding Kompakt, Converter={StaticResource Invert}}">
+              <Grid>
+                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#9696A8"
+                           VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False"/>
+                <TextBox x:Name="Suche" Background="Transparent" BorderThickness="0" Padding="32,0,8,0"
+                         VerticalContentAlignment="Center" TextChanged="Suche_TextChanged"
+                         AutomationProperties.Name="Anwendungen durchsuchen" ToolTip="Anwendungen durchsuchen"/>
+                <TextBlock Text="Anwendungen durchsuchen" Foreground="#9696A8" VerticalAlignment="Center" Margin="34,0,8,0"
+                           TextTrimming="None" IsHitTestVisible="False" Visibility="{Binding PlatzhalterSichtbar, Converter={StaticResource JaNein}}"/>
+              </Grid>
+            </Border>
+            <Grid Visibility="{Binding Kompakt, Converter={StaticResource JaNein}}" Margin="0,0,0,8">
+              <Button x:Name="SucheKompaktKnopf" Style="{StaticResource LeiseKnopf}" Padding="0" Height="38" Click="SucheKompakt_Click"
+                      AutomationProperties.Name="Anwendungen durchsuchen" ToolTip="Anwendungen durchsuchen">
+                <Grid>
+                  <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                  <Ellipse Width="6" Height="6" Fill="#C084FC" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-8,0"
+                           Visibility="{Binding PlatzhalterSichtbar, Converter={StaticResource Invert}}"/>
+                </Grid>
+              </Button>
+              <Popup x:Name="SucheKompaktFenster" PlacementTarget="{Binding ElementName=SucheKompaktKnopf}" Placement="Right"
+                     HorizontalOffset="8" StaysOpen="False" AllowsTransparency="True" Opened="SucheKompakt_Opened">
+                <Border Width="260" Background="#13131D" BorderBrush="#C084FC" BorderThickness="1" CornerRadius="8" Height="40">
+                  <Grid>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#9696A8"
+                               VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False"/>
+                    <TextBox x:Name="SucheKompakt" Background="Transparent" BorderThickness="0" Padding="32,0,8,0"
+                             VerticalContentAlignment="Center" TextChanged="SucheKompakt_TextChanged" KeyDown="SucheKompakt_KeyDown"
+                             AutomationProperties.Name="Anwendungen durchsuchen"/>
+                    <TextBlock Text="Anwendungen durchsuchen" Foreground="#9696A8" VerticalAlignment="Center" Margin="34,0,8,0"
+                               IsHitTestVisible="False" Visibility="{Binding PlatzhalterSichtbar, Converter={StaticResource JaNein}}"/>
+                  </Grid>
+                </Border>
+              </Popup>
+            </Grid>
+            <Button x:Name="PruefenKnopf" Style="{StaticResource LeiseKnopf}" Padding="0" Height="36" Margin="0,0,0,8" Click="Pruefen_Click"
+                    AutomationProperties.Name="Auf Updates prüfen" ToolTip="Auf Updates prüfen">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock Text="Auf Updates prüfen" Margin="8,0,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding Kompakt, Converter={StaticResource Invert}}"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="AlleKnopf" Style="{StaticResource PrimaerKnopf}" MinWidth="0" Padding="0" Height="36"
+                    Click="AlleAktualisieren_Click" IsEnabled="{Binding AlleAktualisierenAktiv}"
+                    AutomationProperties.Name="Alle aktualisieren" ToolTip="Alle aktualisieren" ToolTipService.ShowOnDisabled="True">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock Text="Alle aktualisieren" Margin="8,0,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding Kompakt, Converter={StaticResource Invert}}"/>
+              </StackPanel>
+            </Button>
+            <Border Height="1" Background="#282833" Margin="4,12,4,10"/>
             <TextBlock Text="{Binding SuiteVersion}" HorizontalAlignment="Center" Margin="0,0,0,6"
                        Foreground="#A6A6B6" FontSize="12"/>
             <Button x:Name="SuiteUpdateKnopf" Style="{StaticResource PrimaerKnopf}" MinWidth="0" Padding="0"
@@ -84,6 +141,7 @@
             </Grid>
           </RadioButton>
           <Border DockPanel.Dock="Bottom" Height="1" Background="#282833" Margin="4,8,4,8"/>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
           <StackPanel>
             <RadioButton x:Name="NavAlle" Style="{StaticResource NavKnopf}" GroupName="Nav" IsChecked="True"
                          Checked="Nav_Checked" AutomationProperties.Name="Alle Apps" ToolTip="Alle Apps">
@@ -155,15 +213,18 @@
               </Grid>
             </RadioButton>
           </StackPanel>
+          </ScrollViewer>
         </DockPanel>
       </Border>
 
       <!-- 6 DIP frei lassen: der Größenänderungsrand liegt darüber und würde den Griff schlucken. 14 + Leiste 8 + 6 = 28, wie links. -->
       <ScrollViewer Grid.Column="1" Margin="0,0,6,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0">
-        <StackPanel Margin="28,24,14,20">
-          <TextBlock Text="{Binding Ueberschrift}" FontSize="28" FontWeight="SemiBold" Foreground="#F4F4F6"/>
-          <TextBlock Text="{Binding Untertitel}" Foreground="#A6A6B6" FontSize="13" Margin="0,6,0,14"
-                     Visibility="{Binding AppsSichtbar, Converter={StaticResource JaNein}}"/>
+        <StackPanel Margin="28,20,14,16">
+          <WrapPanel>
+            <TextBlock Text="{Binding Ueberschrift}" FontSize="28" FontWeight="SemiBold" Foreground="#F4F4F6"/>
+            <TextBlock Text="{Binding Untertitel}" Foreground="#A6A6B6" FontSize="13" Margin="16,0,0,6" VerticalAlignment="Bottom"
+                       Visibility="{Binding AppsSichtbar, Converter={StaticResource JaNein}}"/>
+          </WrapPanel>
 
           <Border Margin="0,14,0,0" Padding="14" MaxWidth="720" HorizontalAlignment="Left" Background="#13131D" BorderBrush="#383444" BorderThickness="1" CornerRadius="4"
                   Visibility="{Binding LernstandSichtbar, Converter={StaticResource JaNein}}">
@@ -194,55 +255,21 @@
             </StackPanel>
           </Border>
 
-          <Grid Margin="0,0,0,18" Visibility="{Binding AppsSichtbar, Converter={StaticResource JaNein}}">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*"/>
-              <ColumnDefinition Width="Auto"/>
-              <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <Border Background="#13131D" BorderBrush="#30303E" BorderThickness="1" CornerRadius="8" Height="42">
-              <Grid>
-                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#9696A8"
-                           VerticalAlignment="Center" Margin="14,0,0,0" IsHitTestVisible="False"/>
-                <TextBox x:Name="Suche" Background="Transparent" BorderThickness="0" Padding="36,0,12,0"
-                         VerticalContentAlignment="Center" TextChanged="Suche_TextChanged"
-                         AutomationProperties.Name="Anwendungen durchsuchen"/>
-                <TextBlock Text="Anwendungen durchsuchen" Foreground="#9696A8" VerticalAlignment="Center" Margin="38,0,0,0"
-                           IsHitTestVisible="False" Visibility="{Binding PlatzhalterSichtbar, Converter={StaticResource JaNein}}"/>
-              </Grid>
-            </Border>
-            <Button x:Name="PruefenKnopf" Grid.Column="1" Style="{StaticResource LeiseKnopf}" Margin="12,0,0,0" Click="Pruefen_Click"
-                    AutomationProperties.Name="Auf Updates prüfen">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <TextBlock Text="Auf Updates prüfen" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Button>
-            <Button x:Name="AlleKnopf" Grid.Column="2" Style="{StaticResource PrimaerKnopf}" Height="40" Margin="8,0,0,0"
-                    Click="AlleAktualisieren_Click" IsEnabled="{Binding AlleAktualisierenAktiv}"
-                    AutomationProperties.Name="Alle aktualisieren">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <TextBlock Text="Alle aktualisieren" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Button>
-          </Grid>
-
           <StackPanel x:Name="ZuletztZeile" Orientation="Horizontal" Margin="0,0,0,10" Visibility="Collapsed">
             <TextBlock Text="Zuletzt geöffnet" Foreground="#A6A6B6" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
             <StackPanel x:Name="ZuletztKnoepfe" Orientation="Horizontal"/>
           </StackPanel>
 
-          <Grid Visibility="{Binding AppsSichtbar, Converter={StaticResource JaNein}}" MinHeight="220">
+          <Grid Visibility="{Binding AppsSichtbar, Converter={StaticResource JaNein}}" MinHeight="220" Margin="0,6,0,0">
             <ItemsControl x:Name="KartenListe" ItemsSource="{Binding Karten}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <UniformGrid Columns="3"/>
+                  <lokal:KartenFlaeche Columns="3"/>
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border Margin="0,0,10,10" Background="{Binding KartenGrund}" BorderBrush="{Binding KartenRand}" BorderThickness="1" CornerRadius="8"
+                  <Border Margin="0,0,10,8" Background="{Binding KartenGrund}" BorderBrush="{Binding KartenRand}" BorderThickness="1" CornerRadius="8"
                           lokal:Ecken.Radius="8" AutomationProperties.Name="{Binding Eintrag.Name}">
                     <Grid>
                       <Grid.RowDefinitions>
@@ -256,7 +283,7 @@
                                  AutomationProperties.Name="{Binding Eintrag.Name}"/>
                         </lokal:Titelstreifen>
                       </Border>
-                      <Grid Grid.Row="1" Margin="12,10,12,12">
+                      <Grid Grid.Row="1" Margin="12,8,12,10">
                         <Grid.RowDefinitions>
                           <RowDefinition Height="Auto"/>
                           <RowDefinition Height="Auto"/>
@@ -267,15 +294,16 @@
                         <TextBlock Text="{Binding Eintrag.Name}" FontFamily="Inter, Segoe UI Variable Display, Segoe UI"
                                    FontSize="16" FontWeight="Bold" Foreground="{Binding NameFarbe}" TextWrapping="Wrap"/>
                         <TextBlock Grid.Row="1" Text="{Binding Eintrag.Beschreibung}" FontSize="12.5" Foreground="#D5D8E0"
-                                   TextWrapping="Wrap" MaxHeight="34" Margin="0,4,0,0"/>
-                        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                                   TextWrapping="Wrap" MaxHeight="34" Margin="0,4,0,0"
+                                   Visibility="{Binding Kompakt, RelativeSource={RelativeSource AncestorType=lokal:KartenFlaeche}, Converter={StaticResource Invert}}"/>
+                        <StackPanel Grid.Row="2" Margin="0,6,0,0">
                           <StackPanel Orientation="Horizontal">
                             <Ellipse Width="7" Height="7" Fill="{Binding StatusPunkt}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusSchrift}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                           </StackPanel>
                           <TextBlock Text="{Binding VersionsText}" Foreground="#C8C8D4" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <StackPanel Grid.Row="4" Margin="0,10,0,0">
+                        <StackPanel Grid.Row="4" Margin="0,8,0,0">
                           <DockPanel LastChildFill="False">
                             <Button DockPanel.Dock="Right" Style="{StaticResource MehrKnopf}" Content="···" MinWidth="0" Width="34" Height="30" Click="Menue_Click"
                                     ToolTip="Weitere Aktionen" AutomationProperties.Name="Weitere Aktionen"/>
@@ -319,31 +347,59 @@
                        Visibility="{Binding LeerSichtbar, Converter={StaticResource JaNein}}"/>
           </Grid>
 
-          <StackPanel Visibility="{Binding DownloadsSichtbar, Converter={StaticResource JaNein}}">
-            <TextBlock Text="Keine Downloads. Ein Abbruch ist möglich, solange der Installer noch nicht gestartet ist."
+          <Grid Visibility="{Binding DownloadsSichtbar, Converter={StaticResource JaNein}}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="900"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel Margin="0,8,0,0">
+            <TextBlock Text="Hier erscheinen Downloads und Installationen, Schritt für Schritt. Abbrechen geht nur beim Herunterladen."
                        Foreground="#A6A6B6" TextWrapping="Wrap" Margin="0,0,0,12"
                        Visibility="{Binding DownloadsLeer, Converter={StaticResource JaNein}}"/>
+            <Button Content="Erledigte ausblenden" Style="{StaticResource LeiseKnopf}" HorizontalAlignment="Left" Margin="0,0,0,12"
+                    Click="DownloadsAufraeumen_Click" Visibility="{Binding DownloadsErledigtSichtbar, Converter={StaticResource JaNein}}"/>
             <ItemsControl ItemsSource="{Binding Downloads}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Border Background="#13131D" BorderBrush="#30303C" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
                     <StackPanel>
-                      <DockPanel Margin="0,0,0,8">
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Prozent}" Foreground="#D8B4FE" VerticalAlignment="Center"/>
+                      <DockPanel Margin="0,0,0,10">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Kennzeichen}" Foreground="{Binding KennzeichenFarbe}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"/>
                         <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Foreground="{Binding Farbe}"/>
                       </DockPanel>
-                      <TextBlock Text="{Binding Zeile}" Foreground="#A6A6B6" FontSize="12.5"/>
-                      <ProgressBar Height="4" Margin="0,10,0,0" Minimum="0" Maximum="100" Value="{Binding Wert}"
-                                   IsIndeterminate="{Binding Unbestimmt}" Foreground="#C084FC" Background="#24143C" BorderThickness="0"/>
+                      <ItemsControl ItemsSource="{Binding Schritte}" Margin="0,0,0,12" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <WrapPanel/>
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
+                              <Border Width="20" Height="20" CornerRadius="10" BorderThickness="1.5" BorderBrush="{Binding Rand}" Background="{Binding Flaeche}">
+                                <TextBlock Text="{Binding Marke}" Foreground="{Binding MarkeFarbe}" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                              </Border>
+                              <TextBlock Text="{Binding Text}" Foreground="{Binding TextFarbe}" FontSize="12.5" FontWeight="SemiBold" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Text="{Binding Zeile}" Foreground="#C8C8D4" FontSize="12.5" TextWrapping="Wrap"/>
+                      <ProgressBar Height="6" Margin="0,10,0,0" Minimum="0" Maximum="100" Value="{Binding Wert, Mode=OneWay}"
+                                   IsIndeterminate="{Binding Unbestimmt, Mode=OneWay}" Foreground="{Binding BalkenFarbe}" Background="#24143C" BorderThickness="0"/>
                       <TextBlock Text="{Binding Fehler}" Foreground="#FFB4B8" TextWrapping="Wrap" Margin="0,8,0,0"
                                  Visibility="{Binding FehlerSichtbar, Converter={StaticResource JaNein}}"/>
                       <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                         <Button Content="Abbrechen" Style="{StaticResource LeiseKnopf}" Height="36"
                                 Visibility="{Binding AbbrechenMoeglich, Converter={StaticResource JaNein}}" Click="DownloadAbbrechen_Click"
                                 AutomationProperties.Name="Download abbrechen"/>
-                        <Button Content="Wiederholen" Style="{StaticResource PrimaerKnopf}" Margin="8,0,0,0"
+                        <Button Content="Wiederholen" Style="{StaticResource PrimaerKnopf}" Margin="0,0,8,0"
                                 Visibility="{Binding WiederholenMoeglich, Converter={StaticResource JaNein}}" Click="DownloadWiederholen_Click"
                                 AutomationProperties.Name="Download wiederholen"/>
+                        <Button Content="Ausblenden" Style="{StaticResource LeiseKnopf}" Height="36"
+                                Visibility="{Binding Beendet, Converter={StaticResource JaNein}}" Click="DownloadAusblenden_Click"
+                                AutomationProperties.Name="Eintrag ausblenden"/>
                       </StackPanel>
                     </StackPanel>
                   </Border>
@@ -351,6 +407,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+          </Grid>
 
           <StackPanel Visibility="{Binding EinstellungenSichtbar, Converter={StaticResource JaNein}}" MaxWidth="720">
             <TextBlock Text="Neue Anwendungen werden in diesem Ordner installiert. Schon installierte Anwendungen bleiben an ihrem Ort und werden dort aktualisiert."
