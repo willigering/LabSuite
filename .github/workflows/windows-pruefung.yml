@@ -26,6 +26,9 @@ jobs:
           choco install nsis -y
           $env:Path = "C:\Program Files (x86)\NSIS;" + $env:Path
           ./installer/release-bauen.ps1
+      - name: PowerShellLab installieren, starten und deinstallieren
+        shell: pwsh
+        run: ./werkzeuge/powershelllab-rauchtest.ps1 -Setup (Resolve-Path release/PowerShellLab-Setup.exe)
       - name: Veröffentlichte Vorversionen holen
         shell: bash
         run: |

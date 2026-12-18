@@ -21,5 +21,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\LabSuite.Kern\LabSuite.Kern.csproj" />
     <ProjectReference Include="..\..\src\LabSuite\LabSuite.csproj" />
+    <ProjectReference Include="..\..\src\PowerShellLab\PowerShellLab.csproj" />
   </ItemGroup>
 </Project>

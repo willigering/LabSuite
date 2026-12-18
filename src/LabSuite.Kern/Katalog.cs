@@ -115,6 +115,33 @@ public static class Katalog
         },
         new LabEintrag
         {
+            Id = "powershelllab",
+            Name = "PowerShellLab",
+            Kuerzel = "PS",
+            Beschreibung = "Der interaktive PowerShell-Trainer",
+            Kurz = "Windows-Administration und Skripte",
+            Farbwort = "PowerShell",
+            Farbe = "#4F7EFF",
+            // Das eigenständige Modul wird gemeinsam mit der Suite veröffentlicht.
+            Repo = "willigering/LabSuite",
+            SetupName = "PowerShellLab-Setup.exe",
+            ExeName = "PowerShellLab.exe",
+            UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\PowerShellLab",
+            AppKey = @"Software\Gering Digital\PowerShellLab",
+            StandardOrdner = "PowerShellLab",
+            Seite = "",
+            IconDatei = "powershelllab.ico",
+            TitelDatei = "powershelllab-titel.png",
+            TitelIstKachel = false,
+            CodeDatei = "start.ps1",
+            Code = new[]
+            {
+                CodeBau.Zeile(CodeBau.Schlussel("Get-Process")),
+                CodeBau.Zeile(CodeBau.Text("  | "), CodeBau.Schlussel("Select-Object"), CodeBau.Text(" -First 5"))
+            }
+        },
+        new LabEintrag
+        {
             Id = "sqllab",
             Name = "SQLLab",
             Kuerzel = "SQL",

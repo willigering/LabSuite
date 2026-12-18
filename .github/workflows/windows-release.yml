@@ -49,6 +49,10 @@ jobs:
         run: |
           $env:Path = "C:\Program Files (x86)\NSIS;" + $env:Path
           ./installer/release-bauen.ps1
+      - name: PowerShellLab installieren, starten und deinstallieren
+        if: steps.version.outputs.exists != 'true'
+        shell: pwsh
+        run: ./werkzeuge/powershelllab-rauchtest.ps1 -Setup (Resolve-Path release/PowerShellLab-Setup.exe)
       - name: Veröffentlichtes Paket für den erneuten Test holen
         if: steps.version.outputs.exists == 'true'
         shell: bash
@@ -67,11 +71,13 @@ jobs:
         shell: bash
         run: |
           FLAGS="--latest"
-          { echo "DEV Suite ${RELEASE_TAG#v}"; echo; awk 'NR > 1 && NF == 0 {exit} NR > 1' Versionshinweise.txt; echo; echo "SHA-256:"; cat release/LabSuite-Windows.zip.sha256 release/LabSuite-Setup.exe.sha256; } > release/notes.txt
+          { echo "DEV Suite ${RELEASE_TAG#v}"; echo; awk 'NR > 1 && NF == 0 {exit} NR > 1' Versionshinweise.txt; echo; echo "SHA-256:"; cat release/LabSuite-Windows.zip.sha256 release/LabSuite-Setup.exe.sha256 release/PowerShellLab-Windows.zip.sha256 release/PowerShellLab-Setup.exe.sha256; } > release/notes.txt
           gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "DEV Suite ${RELEASE_TAG#v}" \
             --notes-file release/notes.txt $FLAGS \
             release/LabSuite-Windows.zip release/LabSuite-Windows.zip.sha256 \
-            release/LabSuite-Setup.exe release/LabSuite-Setup.exe.sha256
+            release/LabSuite-Setup.exe release/LabSuite-Setup.exe.sha256 \
+            release/PowerShellLab-Setup.exe release/PowerShellLab-Setup.exe.sha256 \
+            release/PowerShellLab-Windows.zip release/PowerShellLab-Windows.zip.sha256
         env:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
       - name: Veröffentlichtes Update aus der Vorversion testen

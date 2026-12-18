@@ -16,6 +16,7 @@ public sealed class GlobalerLernstandTests : IDisposable
     [InlineData("NetLab")]
     [InlineData("LinuxLab")]
     [InlineData("FixLab")]
+    [InlineData("PowerShellLab")]
     public void KopiertBisherigenStandUndUebernimmtSpaetereOrdnerwechsel(string modul)
     {
         var lokal = Path.Combine(wurzel, "modul", "fortschritt.json");

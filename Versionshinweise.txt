@@ -1,3 +1,6 @@
+DEV Suite 0.3.5
+- PowerShellLab: eigenständiger PowerShell-Trainer mit echter Skriptausführung, Lernpfad und globalem Lernstand.
+
 DEV Suite 0.3.4
 
 - Fehlerbehebung: Die Suite hielt sich nach dem Update auf 0.3.3 selbst noch für 0.3.2 und bot dasselbe Update immer wieder an. Die Versionsangabe im Programm ist jetzt richtig.

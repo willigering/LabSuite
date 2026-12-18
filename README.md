@@ -14,6 +14,7 @@ Windows-Startplatz für die IT-Lernprogramme von Gering Digital.
 | JSLab | JSLab | willigering/JSLab |
 | PythonLab | PythonLab | willigering/PythonLab |
 | C#Lab | SharpLab (ein Programm, eine Karte) | willigering/SharpLab |
+| PowerShellLab | PowerShellLab | willigering/LabSuite (eigenständiger Installer) |
 | SQLLab | SQLLab | willigering/SQLLab |
 | NetLab | NetLab | willigering/NetLab |
 | LinuxLab | LinuxLab | willigering/LinuxLab |
@@ -47,3 +48,7 @@ Für neue Module dient `GlobalerLernstand.cs` als gemeinsame Implementierung. Be
 `Ermitteln` mit einer stabilen Modulkennung, dem bisherigen Dateipfad und dem lokalen
 Fallback aufrufen. Lese und schreibe während der Sitzung über den zurückgegebenen Dateipfad.
 `Hinweis` informiert über einen Fallback oder einen bereits vorhandenen Stand am Ziel.
+
+## PowerShellLab
+
+PowerShellLab ist ein separat installierbarer Windows-Trainer. Die Suite lädt sein Setup aus demselben Release wie ihr eigenes Setup. Windows PowerShell 5.1 wird automatisch erkannt; PowerShell 7 kann alternativ ausgewählt werden. Übungsskripte laufen in temporären Arbeitsordnern mit den Benutzerrechten des angemeldeten Benutzers, nicht in einer Sandbox. Nur vertrauten Code ausführen. Gemeinsamer DEV-Suite-Lernstand unter PowerShellLab. Übungen zu Active Directory simulieren die Verwaltung von Benutzerobjekten ohne Änderungen an einem echten Verzeichnisdienst.

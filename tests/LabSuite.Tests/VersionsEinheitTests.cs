@@ -23,6 +23,7 @@ public class VersionsEinheitTests
     [Theory]
     [InlineData("src/LabSuite/LabSuite.csproj")]
     [InlineData("src/LabSuite.Kern/LabSuite.Kern.csproj")]
+    [InlineData("src/PowerShellLab/PowerShellLab.csproj")]
     public void ProjektVersionEntsprichtProduktVersion(string projekt)
     {
         var treffer = Regex.Match(Lies(projekt), "<Version>([^<]+)</Version>");
@@ -30,10 +31,12 @@ public class VersionsEinheitTests
         Assert.Equal(Produkt.Version, treffer.Groups[1].Value.Trim());
     }
 
-    [Fact]
-    public void InstallerVersionEntsprichtProduktVersion()
+    [Theory]
+    [InlineData("installer/LabSuite.nsi")]
+    [InlineData("installer/PowerShellLab.nsi")]
+    public void InstallerVersionEntsprichtProduktVersion(string installer)
     {
-        var treffer = Regex.Match(Lies("installer/LabSuite.nsi"), "!define VERSION \"([^\"]+)\"");
+        var treffer = Regex.Match(Lies(installer), "!define VERSION \"([^\"]+)\"");
         Assert.True(treffer.Success);
         Assert.Equal(Produkt.Version, treffer.Groups[1].Value);
     }
