@@ -7,9 +7,10 @@ namespace LabSuite.Tests;
 public class KatalogTests
 {
     [Fact]
-    public void GenauSechsLernlabsUndEinCsharp()
+    public void GenauAchtLernlabsUndEinCsharp()
     {
-        Assert.Equal(7, Katalog.Alle.Count);
+        Assert.Equal(8, Katalog.Alle.Count);
+        Assert.Contains(Katalog.Alle, lab => lab.Name == "PowerShellLab");
         Assert.Contains(Katalog.Alle, lab => lab.Name == "FixLab");
         Assert.Single(Katalog.Alle, lab => lab.Name == "C#Lab");
         Assert.DoesNotContain(Katalog.Alle, lab => lab.Name == "SharpLab");
@@ -188,6 +189,7 @@ public class InstallationTests
         Assert.True(DatenSchutz.IstGeschuetzt("NetLab"));
         Assert.True(DatenSchutz.IstGeschuetzt("LinuxLab"));
         Assert.True(DatenSchutz.IstGeschuetzt("FixLab"));
+        Assert.True(DatenSchutz.IstGeschuetzt("PowerShellLab"));
         Assert.False(DatenSchutz.IstGeschuetzt("DeskRecall"));
     }
 }

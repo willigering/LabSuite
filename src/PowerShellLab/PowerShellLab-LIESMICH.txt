@@ -1,0 +1,20 @@
+PowerShellLab – Gering Digital
+==============================
+PowerShell-Lerntrainer für Windows: 22 Aufgaben, freier Editor, echte Skriptausführung und Testauswertung.
+
+Unter Windows wird Windows PowerShell 5.1 automatisch erkannt.
+Alternativ lässt sich PowerShell 7 (pwsh.exe) auswählen.
+Keine Administratorrechte erforderlich. Eingaben aus dem Eingabefeld stehen
+im Skript in $env:LAB_INPUT bereit. Prüfen führt den Code je Testfall aus.
+Die Übungen zu Active Directory verwenden simulierte Benutzerobjekte.
+
+Skripte laufen in temporären Arbeitsordnern mit deinen Benutzerrechten,
+nicht in einer Sandbox. Führe nur vertrauenswürdigen Code aus. Die Ausführung
+ist auf 15 Sekunden begrenzt. Die Ausführungsrichtlinie bleibt unverändert.
+
+Der Lernstand liegt im gewählten globalen DEV-Suite-Ordner unter PowerShellLab.
+Ohne globalen Ordner: %LOCALAPPDATA%\GeringDigital\PowerShellLab\fortschritt.json.
+Updates und Deinstallation lassen den Lernstand bestehen.
+
+Entwickler: Willi Gering, Gering Digital
+Lizenz: MIT

@@ -54,3 +54,4 @@ foreach ($datei in @($zip, $setup)) {
 }
 Write-Output "Version $version"
 Get-ChildItem $release | Select-Object Name, Length | Format-Table -AutoSize
+& (Join-Path $PSScriptRoot "powershelllab-bauen.ps1") -Version $version
