@@ -3,8 +3,26 @@ namespace PowerShellLab;
 public sealed record Testfall(string Eingabe, string Ausgabe);
 public sealed record Aufgabe(string Id, string Titel, string Text, string Start, string Tipp, string Loesung, params Testfall[] Tests)
 {
-    public string KommentierterStart => "# " + Titel + "\n# " + Text.Replace("\n", "\n# ") +
-        "\n# Erwartete Ausgabe (Beispiel):\n# " + Tests[0].Ausgabe.Replace("\n", "\n# ") + "\n\n" + Start;
+    public Lernhinweis Anleitung => Lernhinweise.Fuer(Id);
+    public bool HatEingabe => Tests.Any(t => t.Eingabe.Length > 0);
+    public string NeuerKopf => "# " + Titel + "\n# Auftrag: " + Anleitung.Auftrag.Replace("\n", "\n# ") + "\n\n";
+    // Previous generated header from 0.3.6. Match exactly before replacing it;
+    // never remove or reset the learner's own code or edited comments.
+    public string AlterKopf => "# " + Titel + "\n# " + Text.Replace("\n", "\n# ") +
+        "\n# Erwartete Ausgabe (Beispiel):\n# " + Tests[0].Ausgabe.Replace("\n", "\n# ") + "\n\n";
+    public string KommentierterStart => NeuerKopf + Start;
+    public string AktualisiereKopf(string gespeichert)
+    {
+        var normalized = gespeichert.Replace("\r\n", "\n");
+        if (!normalized.StartsWith(AlterKopf, StringComparison.Ordinal)) return gespeichert;
+        // Preserve the original code (including its line endings).
+        var legacy = gespeichert.StartsWith(AlterKopf, StringComparison.Ordinal)
+            ? AlterKopf : AlterKopf.Replace("\n", "\r\n");
+        return gespeichert.StartsWith(legacy, StringComparison.Ordinal)
+            ? NeuerKopf + gespeichert[legacy.Length..] : gespeichert;
+    }
+    public Testfall? BeispielFuer(string eingabe) => Tests.FirstOrDefault(t =>
+        t.Eingabe.Replace("\r\n", "\n") == eingabe.Replace("\r\n", "\n"));
 }
 
 public static class Lernpfad

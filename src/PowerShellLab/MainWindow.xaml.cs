@@ -164,17 +164,48 @@ public partial class MainWindow : Window
         _state.Auswahl = CurrentKey;
         _loading = true;
         if (exercise is null) Lessons.SelectedIndex = -1;
-        Editor.Text = _state.Code.TryGetValue(CurrentKey, out var saved) ? saved : exercise?.KommentierterStart ?? FreeCode;
+        if (_state.Code.TryGetValue(CurrentKey, out var saved))
+        {
+            var aktualisiert = exercise?.AktualisiereKopf(saved) ?? saved;
+            Editor.Text = aktualisiert;
+            if (aktualisiert != saved) _state.Code[CurrentKey] = aktualisiert;
+        }
+        else Editor.Text = exercise?.KommentierterStart ?? FreeCode;
+
         Input.Text = exercise?.Tests.First().Eingabe ?? "";
         TaskTitle.Text = exercise?.Titel ?? "Freier Editor";
-        TaskText.Text = exercise?.Text ?? "Schreibe und starte eigene Skripte. PowerShell läuft lokal mit deinen Benutzerrechten, nicht in einer Sandbox. Führe nur vertrauenswürdigen Code aus.";
-        Terminal.Text = exercise is null ? "" : "# " + exercise.Titel + "\n# " + exercise.Text + "\n# Beispielausgabe:\n" + exercise.Tests[0].Ausgabe;
-        Feedback.Text = exercise != null && _state.Geloest.Contains(exercise.Id) ? "Bereits gelöst. Du kannst erneut üben." : "Bereit.";
+        ExplanationPanel.Visibility = ExamplePanel.Visibility = exercise is null ? Visibility.Collapsed : Visibility.Visible;
+        InputPanel.Visibility = exercise is null || exercise.HatEingabe ? Visibility.Visible : Visibility.Collapsed;
+        Explanation.Text = exercise?.Anleitung.Erklaerung ?? "";
+        TaskText.Text = exercise?.Anleitung.Auftrag ?? "Schreibe und starte eigene Skripte. PowerShell läuft lokal mit deinen Benutzerrechten, nicht in einer Sandbox. Führe nur vertrauenswürdigen Code aus.";
+        InputDescription.Text = exercise?.Anleitung.Eingabe ?? "Optionaler Text für dein eigenes Skript.";
+        AktualisiereBeispiel();
+        Terminal.Clear();
+        HintPanel.Visibility = Visibility.Collapsed;
+        Feedback.Text = exercise != null && _state.Geloest.Contains(exercise.Id) ? "Bereits gelöst. Du kannst erneut üben." : "Noch nicht geprüft.";
         CheckButton.IsEnabled = exercise != null;
         NextButton.IsEnabled = exercise != null && exercise != Lernpfad.Alle.Last();
         _loading = false;
         ScheduleSave();
     }
+
+    private void InputChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_ready || _loading) return;
+        AktualisiereBeispiel();
+    }
+
+    private void AktualisiereBeispiel()
+    {
+        if (_current is null) { ExampleOutput.Text = ""; return; }
+        var beispiel = _current.BeispielFuer(Input.Text);
+        ExampleOutput.Text = beispiel is null
+            ? "Eigene Eingabe – hierfür ist keine Beispielausgabe hinterlegt."
+            : AusgabeLesbar(beispiel.Ausgabe);
+    }
+
+    private static string AusgabeLesbar(string ausgabe) => string.IsNullOrEmpty(ausgabe)
+        ? "(keine Ausgabe – Terminal bleibt leer)" : ausgabe;
 
     private void EditorChanged(object sender, EventArgs e)
     {
@@ -224,7 +255,12 @@ public partial class MainWindow : Window
         if (MessageBox.Show(this, "Deinen Code für diese Aufgabe zurücksetzen?", "Code zurücksetzen", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
             Editor.Text = _current?.KommentierterStart ?? FreeCode;
     }
-    private void Hint(object sender, RoutedEventArgs e) { if (_current != null) Feedback.Text = _current.Tipp; }
+    private void Hint(object sender, RoutedEventArgs e)
+    {
+        if (_current is null) return;
+        HintText.Text = _current.Anleitung.Tipp;
+        HintPanel.Visibility = HintPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+    }
     private void Solution(object sender, RoutedEventArgs e)
     {
         if (_current != null && _running == null) Terminal.Text = "Musterlösung:\n" + _current.Loesung;
@@ -278,7 +314,10 @@ public partial class MainWindow : Window
                     var result = await PowerShellRunner.Run(_shell, code, test.Eingabe, cancellation.Token);
                     var ok = result.Matches(test.Ausgabe);
                     if (ok) passed++;
-                    Terminal.AppendText($"{(ok ? "✓" : "✗")} Test {++index} | Eingabe: {test.Eingabe}\nSoll: {test.Ausgabe}\nIst: {result.Output}\n{result.Error}\n");
+                    Terminal.AppendText($"{(ok ? "✓" : "✗")} Test {++index}\n" +
+                        (exercise.HatEingabe ? $"Eingabe:\n{(string.IsNullOrEmpty(test.Eingabe) ? "(leer)" : test.Eingabe)}\n" : "") +
+                        $"Erwartet:\n{AusgabeLesbar(test.Ausgabe)}\nDeine Ausgabe:\n{AusgabeLesbar(result.Output)}\n" +
+                        (string.IsNullOrWhiteSpace(result.Error) ? "" : $"Fehler:\n{result.Error}\n") + "\n");
                 }
                 if (passed == exercise.Tests.Length)
                 {

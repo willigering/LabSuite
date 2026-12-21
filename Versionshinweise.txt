@@ -1,3 +1,8 @@
+DEV Suite 0.3.7
+- PowerShellLab: alle 39 Aufgaben verständlich erklärt, klare Arbeitsaufträge, konkrete Beispiele und schrittweise Tipps.
+- Eingabe nur bei Aufgaben mit Eingabewerten; Beispielausgabe reagiert auf bekannte Testeingaben. Terminal zeigt tatsächliche Ausführungs- oder Prüfergebnisse statt wiederholter Aufgabenstellung.
+- Vorhandene Aufgaben-IDs und eigener Code bleiben erhalten; alte automatisch erzeugte Aufgabenkommentare werden behutsam aktualisiert.
+
 DEV Suite 0.3.6
 - PowerShellLab: dunkle Titelleiste, einheitliche Lernoberfläche und AvalonEdit mit Syntaxfarben und Zeilennummern.
 - 39 Aufgaben mit praxisnahen FISI-Szenarien, kommentierten Vorgaben, Eingaben und Soll-/Ist-Auswertung.

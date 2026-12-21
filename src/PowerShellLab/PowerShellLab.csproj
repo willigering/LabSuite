@@ -6,7 +6,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>0.3.6</Version>
+    <Version>0.3.7</Version>
     <Product>PowerShellLab</Product>
     <Company>Gering Digital</Company>
     <ApplicationIcon>../LabSuite/Ressourcen/powershelllab.ico</ApplicationIcon>

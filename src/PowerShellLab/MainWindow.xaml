@@ -21,7 +21,7 @@
       </DockPanel>
     </Border>
     <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="235" MinWidth="185"/><ColumnDefinition Width="8"/><ColumnDefinition Width="310" MinWidth="220"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*" MinWidth="360"/></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="235" MinWidth="185"/><ColumnDefinition Width="8"/><ColumnDefinition Width="360" MinWidth="245"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*" MinWidth="360"/></Grid.ColumnDefinitions>
       <Border Style="{StaticResource KartenRahmen}">
         <DockPanel>
           <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
@@ -41,12 +41,32 @@
           <StackPanel>
             <TextBlock Text="Aufgabe" Foreground="{StaticResource AkzentHell}" FontWeight="Bold"/>
             <TextBlock x:Name="TaskTitle" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" Margin="0,8,0,8"/>
-            <TextBlock x:Name="TaskText" TextWrapping="Wrap" LineHeight="19"/>
-            <TextBlock Text="Eingabe · $env:LAB_INPUT" Foreground="{StaticResource TextMittel}" FontWeight="Bold" Margin="0,18,0,6"/>
-            <TextBox x:Name="Input" AutomationProperties.Name="Skripteingabe" AcceptsReturn="True" MinHeight="48" MaxHeight="110" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+            <StackPanel x:Name="ExplanationPanel">
+              <TextBlock Text="So funktioniert es" Foreground="{StaticResource AkzentHell}" FontWeight="Bold" Margin="0,8,0,6"/>
+              <TextBlock x:Name="Explanation" TextWrapping="Wrap" LineHeight="20"/>
+              <TextBlock Text="Das ist dein Auftrag" Foreground="{StaticResource AkzentHell}" FontWeight="Bold" Margin="0,16,0,6"/>
+            </StackPanel>
+            <TextBlock x:Name="TaskText" TextWrapping="Wrap" LineHeight="20" FontWeight="SemiBold"/>
+            <StackPanel x:Name="InputPanel" Margin="0,16,0,0">
+              <TextBlock Text="Eingabe zum Ausprobieren" Foreground="{StaticResource AkzentHell}" FontWeight="Bold" Margin="0,0,0,6"/>
+              <TextBlock x:Name="InputDescription" TextWrapping="Wrap" Foreground="{StaticResource TextMittel}" Margin="0,0,0,6"/>
+              <TextBox x:Name="Input" AutomationProperties.Name="Eingabe zum Ausprobieren" AcceptsReturn="True" MinHeight="32" MaxHeight="120" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" TextChanged="InputChanged"/>
+              <TextBlock Text="Dein Skript liest diesen Wert über $env:LAB_INPUT. Du kannst ihn für F5 ändern." TextWrapping="Wrap" Foreground="{StaticResource TextMittel}" FontSize="11" Margin="0,5,0,0"/>
+            </StackPanel>
+            <StackPanel x:Name="ExamplePanel" Margin="0,16,0,0">
+              <TextBlock Text="Erwartete Ausgabe" Foreground="{StaticResource AkzentHell}" FontWeight="Bold" Margin="0,0,0,6"/>
+              <Border Background="{StaticResource CodeHintergrund}" BorderBrush="{StaticResource Rand}" BorderThickness="1" Padding="8">
+                <TextBlock x:Name="ExampleOutput" FontSize="13" TextWrapping="Wrap" LineHeight="19"/>
+              </Border>
+              <TextBlock Text="Schreibe deinen Code im Editor. F5 führt ihn aus, F6 prüft deine Lösung mit vorgegebenen Testfällen." Foreground="{StaticResource TextMittel}" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="11"/>
+            </StackPanel>
             <TextBlock Text="Auswertung" Foreground="{StaticResource AkzentHell}" FontWeight="Bold" Margin="0,18,0,6"/>
             <TextBlock x:Name="Feedback" TextWrapping="Wrap" LineHeight="19"/>
             <WrapPanel Margin="0,12,0,8"><Button Content="Tipp" Click="Hint"/><Button Content="Lösung" Click="Solution"/></WrapPanel>
+            <StackPanel x:Name="HintPanel" Visibility="Collapsed" Margin="0,0,0,12">
+              <TextBlock Text="Tipp" Foreground="{StaticResource AkzentHell}" FontWeight="Bold" Margin="0,0,0,5"/>
+              <TextBlock x:Name="HintText" TextWrapping="Wrap" LineHeight="19"/>
+            </StackPanel>
             <Button x:Name="NextButton" Content="Nächste Aufgabe →" Click="Next" HorizontalAlignment="Left"/>
             <Border BorderBrush="{StaticResource Rand}" BorderThickness="0,1,0,0" Margin="0,18,0,0" Padding="0,10,0,0">
               <TextBlock Text="Skripte laufen lokal mit deinen Benutzerrechten, nicht isoliert. Nutze nur vertrauenswürdigen Code." Foreground="{StaticResource Gelb}" TextWrapping="Wrap" FontSize="11"/>
