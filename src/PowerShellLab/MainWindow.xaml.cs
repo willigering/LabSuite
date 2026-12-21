@@ -67,7 +67,7 @@ public partial class MainWindow : Window
     }
     private const string Free = "frei";
     private const string FreeCode = "# Dein eigenes Skript\nWrite-Output 'Hallo PowerShell!'\n";
-    private string Key => _current?.Id ?? Free;
+    private string CurrentKey => _current?.Id ?? Free;
 
     public MainWindow()
     {
@@ -161,10 +161,10 @@ public partial class MainWindow : Window
     private void Load(Aufgabe? exercise)
     {
         _current = exercise;
-        _state.Auswahl = Key;
+        _state.Auswahl = CurrentKey;
         _loading = true;
         if (exercise is null) Lessons.SelectedIndex = -1;
-        Editor.Text = _state.Code.TryGetValue(Key, out var saved) ? saved : exercise?.KommentierterStart ?? FreeCode;
+        Editor.Text = _state.Code.TryGetValue(CurrentKey, out var saved) ? saved : exercise?.KommentierterStart ?? FreeCode;
         Input.Text = exercise?.Tests.First().Eingabe ?? "";
         TaskTitle.Text = exercise?.Titel ?? "Freier Editor";
         TaskText.Text = exercise?.Text ?? "Schreibe und starte eigene Skripte. PowerShell läuft lokal mit deinen Benutzerrechten, nicht in einer Sandbox. Führe nur vertrauenswürdigen Code aus.";
@@ -179,7 +179,7 @@ public partial class MainWindow : Window
     private void EditorChanged(object sender, EventArgs e)
     {
         if (!_ready || _loading) return;
-        _state.Code[Key] = Editor.Text;
+        _state.Code[CurrentKey] = Editor.Text;
         ScheduleSave();
     }
 
