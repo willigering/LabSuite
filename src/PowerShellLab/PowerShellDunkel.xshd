@@ -1,0 +1,20 @@
+<SyntaxDefinition name="PowerShell" extensions=".ps1;.psm1" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#8494A9"/>
+  <Color name="String" foreground="#DDB25E"/>
+  <Color name="Keyword" foreground="#90ADFF" fontWeight="bold"/>
+  <Color name="Variable" foreground="#82CFB1"/>
+  <Color name="Cmdlet" foreground="#C3D4FF"/>
+  <Color name="Number" foreground="#EDA68B"/>
+  <RuleSet ignoreCase="true">
+    <Span color="Comment" begin="&lt;#" end="#&gt;" multiline="true"/>
+    <Span color="Comment" begin="#"/>
+    <Span color="String" begin="&quot;" end="&quot;"/>
+    <Span color="String" begin="'" end="'"/>
+    <Keywords color="Keyword">
+      <Word>if</Word><Word>else</Word><Word>elseif</Word><Word>switch</Word><Word>foreach</Word><Word>for</Word><Word>while</Word><Word>do</Word><Word>until</Word><Word>function</Word><Word>param</Word><Word>return</Word><Word>try</Word><Word>catch</Word><Word>finally</Word><Word>throw</Word><Word>break</Word><Word>continue</Word><Word>default</Word>
+    </Keywords>
+    <Rule color="Variable">\$(?:\{[^}]+\}|[\w:]+)</Rule>
+    <Rule color="Cmdlet">\b[A-Za-z]+-[A-Za-z][A-Za-z0-9]*\b</Rule>
+    <Rule color="Number">\b\d+(?:\.\d+)?\b</Rule>
+  </RuleSet>
+</SyntaxDefinition>

@@ -1,3 +1,8 @@
+DEV Suite 0.3.6
+- PowerShellLab: dunkle Titelleiste, einheitliche Lernoberfläche und AvalonEdit mit Syntaxfarben und Zeilennummern.
+- 39 Aufgaben mit praxisnahen FISI-Szenarien, kommentierten Vorgaben, Eingaben und Soll-/Ist-Auswertung.
+- Bestätigung lokaler Skriptausführung und zusätzliche Sicherung bei extern geänderten Lernständen.
+
 DEV Suite 0.3.5
 - PowerShellLab: eigenständiger PowerShell-Trainer mit echter Skriptausführung, Lernpfad und globalem Lernstand.
 
@@ -80,3 +85,4 @@ Navigation: Alle Apps, Installiert, Updates, Downloads, Einstellungen.
 Ein Download lässt sich abbrechen, bevor der Installer startet. Die angefangene Datei wird dann gelöscht. Ein laufender Installer wird nicht beendet.
 Öffnen bleibt erreichbar, auch wenn ein Update vorhanden ist.
 Ein portabler Ordner kann manuell hinzugefügt werden. Dabei wird nur der Pfad gespeichert.
+

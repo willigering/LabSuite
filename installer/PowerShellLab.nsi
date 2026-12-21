@@ -5,7 +5,7 @@ SetCompressor zlib
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !ifndef VERSION
-  !define VERSION "0.3.5"
+  !define VERSION "0.3.6"
 !endif
 !define APP_KEY "Software\Gering Digital\PowerShellLab"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PowerShellLab"
@@ -56,6 +56,7 @@ Section "PowerShellLab"
   ClearErrors
   File "${SRC}\PowerShellLab.exe"
   File "${SRC}\LICENSE"
+  File "${SRC}\LICENSE-AvalonEdit.txt"
   File "${SRC}\PowerShellLab-LIESMICH.txt"
   ${If} ${Errors}
     SetErrorLevel 1
@@ -78,6 +79,7 @@ Section "Uninstall"
   Call un.WaitForClose
   Delete "$INSTDIR\PowerShellLab.exe"
   Delete "$INSTDIR\LICENSE"
+  Delete "$INSTDIR\LICENSE-AvalonEdit.txt"
   Delete "$INSTDIR\PowerShellLab-LIESMICH.txt"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
@@ -85,3 +87,4 @@ Section "Uninstall"
   DeleteRegKey HKCU "${APP_KEY}"
   DeleteRegKey HKCU "${UNINST_KEY}"
 SectionEnd
+

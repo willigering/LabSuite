@@ -1,64 +1,81 @@
-<Window x:Class="PowerShellLab.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="PowerShellLab – Gering Digital" Width="1400" Height="820" MinWidth="940" MinHeight="650" Background="#11111B" Foreground="#E2E0EC" FontFamily="Segoe UI" FontSize="14" Icon="powershelllab.ico">
-  <Grid Margin="18">
+<Window x:Class="PowerShellLab.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ae="http://icsharpcode.net/sharpdevelop/avalonedit"
+        Title="PowerShellLab – Der interaktive PowerShell-Trainer" Width="1500" Height="900" MinWidth="960" MinHeight="620" WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        Background="{StaticResource Hintergrund}" Foreground="{StaticResource TextHell}" FontFamily="{StaticResource UiSchrift}" FontSize="12.5" Icon="powershelllab.ico" UseLayoutRounding="True">
+  <Grid Margin="12">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <DockPanel Margin="0,0,0,16">
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-        <TextBlock x:Name="RuntimeStatus" Foreground="#A8A8BD" VerticalAlignment="Center" Margin="0,0,12,0" MaxWidth="400" TextTrimming="CharacterEllipsis"/>
-        <Button Content="PowerShell auswählen" Click="SelectShell"/>
-      </StackPanel>
-      <StackPanel Orientation="Horizontal">
-        <Border BorderBrush="#4F7EFF" BorderThickness="2" Padding="10,4" Margin="0,0,12,0"><TextBlock Text=">_" Foreground="#4F7EFF" FontWeight="Bold" FontSize="22"/></Border>
-        <StackPanel><TextBlock Text="PowerShellLab" FontSize="26" FontWeight="Bold"/><TextBlock Text="GERING DIGITAL  /  DEV SUITE" Foreground="#8D8DA5" FontSize="11"/><TextBlock Text="Nur vertraute Skripte ausführen · keine Sandbox" Foreground="#D6B778" FontSize="11"/></StackPanel>
-      </StackPanel>
-    </DockPanel>
-    <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
-      <Border Background="#1B1B28" BorderBrush="#35354A" BorderThickness="1" Padding="12">
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBlock Text="LERNPFAD" Foreground="#4F7EFF" FontWeight="Bold" FontSize="12"/>
-            <TextBlock x:Name="ProgressText" FontSize="20" FontWeight="SemiBold" Margin="0,8,0,8"/>
-            <ProgressBar x:Name="ProgressBar" Height="5" Background="#333347" Foreground="#4F7EFF"/>
+    <Border Style="{StaticResource KartenRahmen}" Margin="0,0,0,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock x:Name="RuntimeStatus" Foreground="{StaticResource TextMittel}" VerticalAlignment="Center" Margin="0,0,12,0" MaxWidth="260" TextTrimming="CharacterEllipsis"/>
+          <Button Content="PowerShell auswählen" Click="SelectShell"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+          <Border Width="42" Height="42" BorderBrush="{StaticResource Akzent}" BorderThickness="2" Background="{StaticResource LogoFlaeche}" Margin="0,0,10,0">
+            <TextBlock Text="PS" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="PowerShellLab" FontSize="17" FontWeight="Bold"/>
+            <TextBlock Text="Von Basics bis Systemadministration" Foreground="{StaticResource AkzentHell}" FontSize="10"/>
           </StackPanel>
-          <ListBox x:Name="Lessons" Background="#1B1B28" Foreground="#E2E0EC" BorderThickness="0" SelectionChanged="LessonChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="235" MinWidth="185"/><ColumnDefinition Width="8"/><ColumnDefinition Width="310" MinWidth="220"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*" MinWidth="360"/></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource KartenRahmen}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button Content="Code-Editor · frei" Click="FreeEditor" Margin="0,0,0,10"/>
+            <TextBlock Text="Lernpfad" Foreground="{StaticResource AkzentHell}" FontWeight="Bold" FontSize="15"/>
+            <TextBlock x:Name="ProgressText" FontSize="12" Margin="0,8"/>
+            <ProgressBar x:Name="ProgressBar" Height="5" Background="{StaticResource FortschrittSpur}" Foreground="{StaticResource Akzent}"/>
+          </StackPanel>
+          <ListBox x:Name="Lessons" AutomationProperties.Name="Aufgaben im Lernpfad" Background="Transparent" Foreground="{StaticResource TextHell}" BorderThickness="0" SelectionChanged="LessonChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
         </DockPanel>
       </Border>
-      <Grid Grid.Column="2">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="3*"/><RowDefinition Height="Auto"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
-        <DockPanel Margin="0,0,0,8">
-          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-            <Button Content="Freier Editor" Click="FreeEditor"/>
-            <Button Content="Zurücksetzen" Click="ResetCode"/>
-          </StackPanel>
-          <TextBlock Text="skript.ps1" FontFamily="Consolas" Foreground="#4F7EFF" VerticalAlignment="Center" FontWeight="Bold"/>
-        </DockPanel>
-        <TextBox Grid.Row="1" x:Name="Editor" FontFamily="Consolas" FontSize="15" AcceptsReturn="True" AcceptsTab="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextChanged="EditorChanged" TextWrapping="NoWrap"/>
-        <DockPanel Grid.Row="2" Margin="0,12,0,8">
-          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-            <Button x:Name="RunButton" Content="▶ Ausführen" Background="#4F7EFF" Foreground="#11111B" FontWeight="Bold" Click="Run"/>
-            <Button x:Name="CheckButton" Content="Prüfen" Click="Check"/>
-            <Button x:Name="StopButton" Content="Stopp" Click="Stop" IsEnabled="False"/>
-          </StackPanel>
-          <TextBlock Text="TERMINAL" Foreground="#4F7EFF" FontWeight="Bold" VerticalAlignment="Center"/>
-        </DockPanel>
-        <TextBox Grid.Row="3" x:Name="Terminal" FontFamily="Consolas" FontSize="14" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
-      </Grid>
-      <Border Grid.Column="4" Background="#1B1B28" BorderBrush="#35354A" BorderThickness="1" Padding="14">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent"/>
+      <Border Grid.Column="2" Style="{StaticResource KartenRahmen}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel>
-            <TextBlock Text="AUFGABE" Foreground="#4F7EFF" FontWeight="Bold" FontSize="12"/>
-            <TextBlock x:Name="TaskTitle" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,8"/>
-            <TextBlock x:Name="TaskText" TextWrapping="Wrap" LineHeight="22"/>
-            <TextBlock Text="EINGABE ($env:LAB_INPUT)" Foreground="#A8A8BD" FontWeight="Bold" Margin="0,18,0,6" FontSize="12"/>
-            <TextBox x:Name="Input" AcceptsReturn="True" MinHeight="58" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
-            <TextBlock Text="AUSWERTUNG" Foreground="#4F7EFF" FontWeight="Bold" Margin="0,18,0,6" FontSize="12"/>
-            <TextBlock x:Name="Feedback" TextWrapping="Wrap" LineHeight="21" Foreground="#C5C5D8"/>
-            <WrapPanel Margin="0,14,0,8"><Button Content="Tipp" Click="Hint"/><Button Content="Lösung" Click="Solution"/></WrapPanel>
-            <Button x:Name="NextButton" Content="Nächste Aufgabe →" Click="Next" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+            <TextBlock Text="Aufgabe" Foreground="{StaticResource AkzentHell}" FontWeight="Bold"/>
+            <TextBlock x:Name="TaskTitle" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" Margin="0,8,0,8"/>
+            <TextBlock x:Name="TaskText" TextWrapping="Wrap" LineHeight="19"/>
+            <TextBlock Text="Eingabe · $env:LAB_INPUT" Foreground="{StaticResource TextMittel}" FontWeight="Bold" Margin="0,18,0,6"/>
+            <TextBox x:Name="Input" AutomationProperties.Name="Skripteingabe" AcceptsReturn="True" MinHeight="48" MaxHeight="110" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+            <TextBlock Text="Auswertung" Foreground="{StaticResource AkzentHell}" FontWeight="Bold" Margin="0,18,0,6"/>
+            <TextBlock x:Name="Feedback" TextWrapping="Wrap" LineHeight="19"/>
+            <WrapPanel Margin="0,12,0,8"><Button Content="Tipp" Click="Hint"/><Button Content="Lösung" Click="Solution"/></WrapPanel>
+            <Button x:Name="NextButton" Content="Nächste Aufgabe →" Click="Next" HorizontalAlignment="Left"/>
+            <Border BorderBrush="{StaticResource Rand}" BorderThickness="0,1,0,0" Margin="0,18,0,0" Padding="0,10,0,0">
+              <TextBlock Text="Skripte laufen lokal mit deinen Benutzerrechten, nicht isoliert. Nutze nur vertrauenswürdigen Code." Foreground="{StaticResource Gelb}" TextWrapping="Wrap" FontSize="11"/>
+            </Border>
           </StackPanel>
         </ScrollViewer>
       </Border>
+      <GridSplitter Grid.Column="3" Width="8" HorizontalAlignment="Stretch" Background="Transparent"/>
+      <Border Grid.Column="4" Style="{StaticResource KartenRahmen}">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="3*" MinHeight="110"/><RowDefinition Height="8"/><RowDefinition Height="Auto"/><RowDefinition Height="2*" MinHeight="100"/></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Content="Zurücksetzen" Click="ResetCode"/>
+            <TextBlock Text="skript.ps1" Foreground="{StaticResource AkzentHell}" VerticalAlignment="Center" FontWeight="Bold"/>
+          </DockPanel>
+          <Border Grid.Row="1" BorderBrush="{StaticResource Rand}" BorderThickness="1" Background="{StaticResource CodeHintergrund}">
+            <ae:TextEditor x:Name="Editor" AutomationProperties.Name="PowerShell-Skripteditor" FontFamily="{StaticResource UiSchrift}" FontSize="14" ShowLineNumbers="True" LineNumbersForeground="{StaticResource EditorZeilen}" Foreground="{StaticResource EditorText}" Background="Transparent" TextChanged="EditorChanged" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+          </Border>
+          <GridSplitter Grid.Row="2" Height="8" HorizontalAlignment="Stretch" Background="Transparent"/>
+          <WrapPanel Grid.Row="3" Margin="0,4,0,8">
+            <TextBlock Text="Terminal" Foreground="{StaticResource AkzentHell}" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <Button x:Name="RunButton" Content="▶ F5 Ausführen" Background="{StaticResource Akzent}" Foreground="{StaticResource PrimaerText}" FontWeight="Bold" Click="Run"/>
+            <Button x:Name="CheckButton" Content="F6 Prüfen" Click="Check"/>
+            <Button x:Name="StopButton" Content="Stopp" Click="Stop" IsEnabled="False"/>
+          </WrapPanel>
+          <TextBox Grid.Row="4" x:Name="Terminal" AutomationProperties.Name="Terminal und Testergebnisse" FontSize="12.5" Background="{StaticResource AusgabeFlaeche}" Foreground="{StaticResource AusgabeText}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+        </Grid>
+      </Border>
     </Grid>
-    <TextBlock Grid.Row="2" x:Name="SaveStatus" Foreground="#A8A8BD" TextWrapping="Wrap" Margin="0,10,0,0" FontSize="12"/>
+    <TextBlock Grid.Row="2" x:Name="SaveStatus" Foreground="{StaticResource TextMittel}" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="11"/>
   </Grid>
 </Window>
