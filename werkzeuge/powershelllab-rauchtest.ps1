@@ -8,6 +8,7 @@ try {
     if ($installer.ExitCode -ne 0) { throw "PowerShellLab Setup: $($installer.ExitCode)" }
     $exe = Join-Path $root "PowerShellLab.exe"
     if (-not (Test-Path $exe)) { throw "PowerShellLab.exe fehlt" }
+    if (-not (Test-Path (Join-Path $root "LICENSE-AvalonEdit.txt"))) { throw "AvalonEdit-Lizenz fehlt" }
     $info = Get-ItemProperty $registry
     if ($info.InstallLocation -ne $root) { throw "InstallLocation stimmt nicht" }
     if ($info.DisplayVersion -ne (Get-Item $exe).VersionInfo.ProductVersion.Split('+')[0]) { throw "Version in Registry stimmt nicht" }
@@ -28,3 +29,4 @@ try {
     if ($null -ne $p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force }
     if (Test-Path $root) { Remove-Item $root -Recurse -Force }
 }
+

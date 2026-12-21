@@ -10,7 +10,7 @@
     <AssemblyName>LabSuite</AssemblyName>
     <ApplicationIcon>Ressourcen\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.3.5</Version>
+    <Version>0.3.6</Version>
     <Product>DEV Suite</Product>
     <Title>DEV Suite</Title>
     <Authors>Willi Gering</Authors>
@@ -32,3 +32,4 @@
     <Resource Include="Ressourcen\*.ico" />
   </ItemGroup>
 </Project>
+

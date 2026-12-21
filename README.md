@@ -51,4 +51,5 @@ Fallback aufrufen. Lese und schreibe während der Sitzung über den zurückgegeb
 
 ## PowerShellLab
 
-PowerShellLab ist ein separat installierbarer Windows-Trainer. Die Suite lädt sein Setup aus demselben Release wie ihr eigenes Setup. Windows PowerShell 5.1 wird automatisch erkannt; PowerShell 7 kann alternativ ausgewählt werden. Übungsskripte laufen in temporären Arbeitsordnern mit den Benutzerrechten des angemeldeten Benutzers, nicht in einer Sandbox. Nur vertrauten Code ausführen. Gemeinsamer DEV-Suite-Lernstand unter PowerShellLab. Übungen zu Active Directory simulieren die Verwaltung von Benutzerobjekten ohne Änderungen an einem echten Verzeichnisdienst.
+PowerShellLab ist ein separat installierbarer Windows-Trainer mit 39 Lernaufgaben, Syntax-Highlighting, Zeilennummern und Testauswertung. Die Suite lädt sein Setup aus demselben Release wie ihr eigenes Setup. Windows PowerShell 5.1 wird automatisch erkannt; PowerShell 7 kann alternativ ausgewählt werden. Übungsskripte laufen in temporären Arbeitsordnern mit den Benutzerrechten des angemeldeten Benutzers, nicht in einer Sandbox. Nur vertrauten Code ausführen. Gemeinsamer DEV-Suite-Lernstand unter PowerShellLab. Übungen zu Active Directory simulieren die Verwaltung von Benutzerobjekten ohne Änderungen an einem echten Verzeichnisdienst.
+

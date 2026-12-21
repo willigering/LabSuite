@@ -1,4 +1,10 @@
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
+using System.Windows.Input;
+using System.Xml;
+using ICSharpCode.AvalonEdit.Highlighting;
+using ICSharpCode.AvalonEdit.Highlighting.Xshd;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -27,13 +33,53 @@ public partial class MainWindow : Window
     private bool _loading;
     private string? _loadWarning;
     private bool _allowSave = true;
+    private string? _lastSaved;
+    private string? _recoveryFile;
+    private bool _executionConfirmed;
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        // Same native dark-window setting as C#Lab / PythonLab; Windows 11 additionally honors caption color.
+        var hwnd = new WindowInteropHelper(this).Handle;
+        int dark = 1;
+        if (DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int)) != 0)
+            DwmSetWindowAttribute(hwnd, 19, ref dark, sizeof(int));
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        {
+            int caption = 0x100C0A; // COLORREF: #0A0C10, the actual background brush
+            int text = 0xE4DCD8;    // #D8DCE4
+            DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int));
+            DwmSetWindowAttribute(hwnd, 36, ref text, sizeof(int));
+        }
+    }
+
+    private void KeyboardShortcuts(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.Shift) { _running?.Cancel(); e.Handled = true; }
+        else if (e.Key == Key.F5) { Run(sender, e); e.Handled = true; }
+        else if (e.Key == Key.F6) { Check(sender, e); e.Handled = true; }
+        else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control && Editor.IsKeyboardFocusWithin)
+        { Run(sender, e); e.Handled = true; }
+        else if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control) { Save(); e.Handled = true; }
+    }
     private const string Free = "frei";
     private const string FreeCode = "# Dein eigenes Skript\nWrite-Output 'Hallo PowerShell!'\n";
-    private string Key => _current?.Id ?? Free;
+    private string CurrentKey => _current?.Id ?? Free;
 
     public MainWindow()
     {
         InitializeComponent();
+        using (var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("PowerShellLab.PowerShellDunkel.xshd")!)
+        using (var reader = XmlReader.Create(stream))
+            Editor.SyntaxHighlighting = HighlightingLoader.Load(reader, HighlightingManager.Instance);
+        Editor.Options.ConvertTabsToSpaces = true;
+        Editor.Options.IndentationSize = 4;
+        Editor.Options.EnableHyperlinks = false;
+        Editor.Options.EnableEmailHyperlinks = false;
+        PreviewKeyDown += KeyboardShortcuts;
         var fallback = Path.Combine(_local, "fortschritt.json");
         var location = GlobalerLernstand.Ermitteln("PowerShellLab", fallback, fallback);
         _progressFile = location.Datei;
@@ -42,7 +88,8 @@ public partial class MainWindow : Window
         {
             if (File.Exists(_progressFile))
             {
-                _state = JsonSerializer.Deserialize<Lernstand>(File.ReadAllText(_progressFile)) ?? throw new JsonException();
+                _lastSaved = File.ReadAllText(_progressFile);
+                _state = JsonSerializer.Deserialize<Lernstand>(_lastSaved) ?? throw new JsonException();
                 if (_state.Code == null || _state.Geloest == null) throw new JsonException();
             }
         }
@@ -114,14 +161,14 @@ public partial class MainWindow : Window
     private void Load(Aufgabe? exercise)
     {
         _current = exercise;
-        _state.Auswahl = Key;
+        _state.Auswahl = CurrentKey;
         _loading = true;
         if (exercise is null) Lessons.SelectedIndex = -1;
-        Editor.Text = _state.Code.TryGetValue(Key, out var saved) ? saved : exercise?.Start ?? FreeCode;
+        Editor.Text = _state.Code.TryGetValue(CurrentKey, out var saved) ? saved : exercise?.KommentierterStart ?? FreeCode;
         Input.Text = exercise?.Tests.First().Eingabe ?? "";
         TaskTitle.Text = exercise?.Titel ?? "Freier Editor";
         TaskText.Text = exercise?.Text ?? "Schreibe und starte eigene Skripte. PowerShell läuft lokal mit deinen Benutzerrechten, nicht in einer Sandbox. Führe nur vertrauenswürdigen Code aus.";
-        Terminal.Text = exercise is null ? "" : "# " + exercise.Text + "\n# Beispielausgabe:\n" + exercise.Tests[0].Ausgabe;
+        Terminal.Text = exercise is null ? "" : "# " + exercise.Titel + "\n# " + exercise.Text + "\n# Beispielausgabe:\n" + exercise.Tests[0].Ausgabe;
         Feedback.Text = exercise != null && _state.Geloest.Contains(exercise.Id) ? "Bereits gelöst. Du kannst erneut üben." : "Bereit.";
         CheckButton.IsEnabled = exercise != null;
         NextButton.IsEnabled = exercise != null && exercise != Lernpfad.Alle.Last();
@@ -129,10 +176,10 @@ public partial class MainWindow : Window
         ScheduleSave();
     }
 
-    private void EditorChanged(object sender, TextChangedEventArgs e)
+    private void EditorChanged(object sender, EventArgs e)
     {
         if (!_ready || _loading) return;
-        _state.Code[Key] = Editor.Text;
+        _state.Code[CurrentKey] = Editor.Text;
         ScheduleSave();
     }
 
@@ -147,7 +194,21 @@ public partial class MainWindow : Window
         if (!_ready || !_allowSave) return;
         try
         {
-            GlobalerLernstand.AtomarSchreiben(_progressFile, JsonSerializer.Serialize(_state, new JsonSerializerOptions { WriteIndented = true }));
+            var json = JsonSerializer.Serialize(_state, new JsonSerializerOptions { WriteIndented = true });
+            // A second running instance or synchronized change must not silently overwrite an outside edit.
+            if (_recoveryFile is null && (File.Exists(_progressFile) ? File.ReadAllText(_progressFile) : null) != _lastSaved)
+                _recoveryFile = Path.Combine(_local, "Konflikt-" + Guid.NewGuid().ToString("N") + ".json");
+            if (_recoveryFile is not null)
+            {
+                GlobalerLernstand.AtomarSchreiben(_recoveryFile, json);
+                SaveStatus.Text = "Lernstand extern geändert. Diese Sitzung wurde gesichert: " + _recoveryFile + " · Bitte neu starten.";
+                return;
+            }
+            if (json != _lastSaved)
+            {
+                GlobalerLernstand.AtomarSchreiben(_progressFile, json);
+                _lastSaved = json;
+            }
             SaveStatus.Text = "Gespeichert · " + _progressFile + (_loadWarning is null ? "" : " | " + _loadWarning);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -161,7 +222,7 @@ public partial class MainWindow : Window
     {
         if (_running != null) return;
         if (MessageBox.Show(this, "Deinen Code für diese Aufgabe zurücksetzen?", "Code zurücksetzen", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
-            Editor.Text = _current?.Start ?? FreeCode;
+            Editor.Text = _current?.KommentierterStart ?? FreeCode;
     }
     private void Hint(object sender, RoutedEventArgs e) { if (_current != null) Feedback.Text = _current.Tipp; }
     private void Solution(object sender, RoutedEventArgs e)
@@ -187,13 +248,18 @@ public partial class MainWindow : Window
             Feedback.Text = "PowerShell nicht gefunden. Wähle powershell.exe oder pwsh.exe aus.";
             return;
         }
+        if (!_executionConfirmed)
+        {
+            if (MessageBox.Show(this, "PowerShell führt deinen Code mit deinen Benutzerrechten aus. Der temporäre Arbeitsordner ist keine Sandbox. Führe nur Code aus, dem du vertraust. Fortfahren?", "Lokale Skriptausführung", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            _executionConfirmed = true;
+        }
         using var cancellation = new CancellationTokenSource();
         _running = cancellation;
         RunButton.IsEnabled = CheckButton.IsEnabled = Lessons.IsEnabled = NextButton.IsEnabled = false;
         StopButton.IsEnabled = true;
         Editor.IsReadOnly = Input.IsReadOnly = true;
         Feedback.Text = check ? "Tests laufen …" : "PowerShell läuft …";
-        Terminal.Clear();
+        Terminal.Text = "";
         var code = Editor.Text;
         try
         {
@@ -237,3 +303,4 @@ public partial class MainWindow : Window
         }
     }
 }
+
