@@ -5,7 +5,7 @@ SetCompressor zlib
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !ifndef VERSION
-  !define VERSION "0.3.6"
+  !define VERSION "0.3.7"
 !endif
 !define APP_KEY "Software\Gering Digital\PowerShellLab"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PowerShellLab"

@@ -34,6 +34,35 @@ public class PowerShellLabTests
     }
 
     [Fact]
+    public void JedeAufgabeHatErklaerungAuftragUndPassendeEingabe()
+    {
+        Assert.All(Lernpfad.Alle, a =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(a.Anleitung.Erklaerung), a.Id);
+            Assert.False(string.IsNullOrWhiteSpace(a.Anleitung.Auftrag), a.Id);
+            Assert.False(string.IsNullOrWhiteSpace(a.Anleitung.Tipp), a.Id);
+            Assert.Equal(a.HatEingabe, !string.IsNullOrWhiteSpace(a.Anleitung.Eingabe));
+            Assert.Contains("# Auftrag: ", a.KommentierterStart);
+            Assert.DoesNotContain("# Erwartete Ausgabe (Beispiel):", a.KommentierterStart);
+            Assert.Equal(a.Tests[0], a.BeispielFuer(a.Tests[0].Eingabe));
+        });
+        Assert.Equal(new[] { "echo", "process", "services" }, Lernpfad.Alle.Where(a => !a.HatEingabe).Select(a => a.Id));
+        Assert.Null(Lernpfad.Alle.Single(a => a.Id == "variable").BeispielFuer("EIGENER-RECHNER"));
+    }
+
+    [Fact]
+    public void AlterAufgabenkopfWirdOhneVerlustDesEigenenCodesErsetzt()
+    {
+        var a = Lernpfad.Alle[0];
+        var code = "Write-Output 'Mein eigener Code'\r\n";
+        Assert.Equal(a.NeuerKopf + code, a.AktualisiereKopf(a.AlterKopf + code));
+        Assert.Equal(a.NeuerKopf + code, a.AktualisiereKopf(a.AlterKopf.Replace("\n", "\r\n") + code));
+        Assert.Equal(code, a.AktualisiereKopf(code));
+        Assert.Equal(a.KommentierterStart, a.AktualisiereKopf(a.KommentierterStart));
+        Assert.Equal(a.KommentierterStart, a.AktualisiereKopf(a.AlterKopf + a.Start));
+    }
+
+    [Fact]
     public async Task MusterloesungenLaufenMitEchterPowerShell()
     {
         var shell = PowerShellRunner.Find();
